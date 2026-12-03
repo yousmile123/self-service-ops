@@ -1,0 +1,74 @@
+# 能力注册表：菜单、路由、权限点、图标由本表生成，新增能力不改导航代码（文档 2.2 硬规则）。
+capabilities:
+  - key: dashboard
+    name: 总览
+    icon: Odometer
+    route: /dashboard
+    perm: view
+    order: 1
+  - key: asset
+    name: 资源管理
+    icon: Monitor
+    route: /assets
+    perm: asset:view
+    order: 2
+  - key: template
+    name: 模板中心
+    icon: Document
+    route: /templates
+    perm: template:view
+    order: 3
+  - key: deploy
+    name: 作业中心
+    icon: Operation
+    route: /deploy
+    perm: deploy:view
+    order: 4
+  - key: inspect
+    name: 巡检中心
+    icon: Search
+    route: /inspect
+    perm: inspect:view
+    order: 5
+  - key: compliance
+    name: 合规基线
+    icon: CircleCheck
+    route: /compliance
+    perm: compliance:view
+    order: 6
+  - key: backup
+    name: 备份中心
+    icon: Files
+    route: /backup
+    perm: backup:view
+    order: 7
+  - key: ztp
+    name: 快速开局
+    icon: Promotion
+    route: /ztp
+    perm: ztp:view
+    order: 8
+  - key: topo
+    name: 拓扑
+    icon: Share
+    route: /topo
+    perm: topo:view
+    order: 9
+  - key: audit
+    name: 审计
+    icon: Tickets
+    route: /audit
+    perm: audit:view
+    order: 10
+  - key: cred
+    name: 凭证管理
+    icon: Key
+    route: /credentials
+    perm: cred:view
+    order: 11
+  - key: system
+    name: 系统设置
+    icon: Setting
+    route: /system
+    perm: admin
+    order: 12

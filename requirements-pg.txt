@@ -1,0 +1,2 @@
+# 切换到 PostgreSQL 时，在 requirements.txt 基础上额外安装本文件
+psycopg2-binary>=2.9
