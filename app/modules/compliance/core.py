@@ -19,7 +19,7 @@ BUILTIN_BASELINES = [
         "category": "equal-protection",
         "vendor": "huawei",
         "version": "1.0",
-        "description": "面向华为 VRP 交换机的等保三级基线：身份鉴别、访问控制、安全审计、时间同步",
+        "description": "面向华为交换机的等保三级基线：身份鉴别、访问控制、安全审计、时间同步",
         "rules": [
             {"name": "启用 SSH 加密远程登录", "check_type": "presence", "expect": "stelnet server enable",
              "severity": "high", "fix_command": "system-view\nstelnet server enable\nquit",
@@ -45,11 +45,11 @@ BUILTIN_BASELINES = [
         ],
     },
     {
-        "name": "华三 Comware 基础加固基线",
+        "name": "H3C 基础加固基线",
         "category": "hardening",
         "vendor": "h3c",
         "version": "1.0",
-        "description": "面向华三 Comware 设备的基础安全检查（规则体系统一，命令按厂商适配）",
+        "description": "面向 H3C 设备的基础安全检查（规则体系统一，命令按厂商适配）",
         "rules": [
             {"name": "启用 SSH 服务", "check_type": "presence", "expect": "ssh server enable",
              "severity": "high", "fix_command": "system-view\nssh server enable\nquit",

@@ -35,7 +35,7 @@ class Settings:
         # dev=开发（ sqlite + 明文令牌 + 重载），prod=生产（强制改密钥）
         self.ENV = _env("APP_ENV", "dev").lower()
         self.DEBUG = self.ENV == "dev"
-        self.APP_NAME = "自助运维平台"
+        self.APP_NAME = "自助运维助手"
         self.VERSION = "0.1.0"
 
         # 数据库：默认 SQLite（Windows 版零依赖），Docker 版可通过 URL 切 PostgreSQL

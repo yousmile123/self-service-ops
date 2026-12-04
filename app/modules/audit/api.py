@@ -65,7 +65,8 @@ class UserIn(BaseModel):
     password: str = ""
     display_name: str = ""
     role: str = "operator"
-    groups: list[int] = []
+    # None = 不改动（前端"停用账号"这类操作不带分组，用 [] 会把原分组清空）
+    groups: list[int] | None = None
     active: bool = True
 
 
@@ -77,7 +78,7 @@ def create_user(data: UserIn, db: Session = Depends(get_db),
     u = User(
         username=data.username, password_hash=hash_password(data.password or "ChangeMe@123"),
         display_name=data.display_name or data.username, role=data.role,
-        groups=data.groups, active=data.active,
+        groups=data.groups or [], active=data.active,
     )
     db.add(u)
     db.commit()
@@ -91,14 +92,26 @@ def update_user(uid: int, data: UserIn, db: Session = Depends(get_db),
     u = db.query(User).filter(User.id == uid).first()
     if not u:
         raise BizError(1002, "用户不存在")
+    # 防把自己锁在门外：唯一的管理员不能被降级/停用，也不能操作自己。
+    # 没有这道校验，管理员一不留神把自己改成观察者，系统就再也进不了设置页。
+    losing_admin = u.role == "admin" and (data.role != "admin" or not data.active)
+    if losing_admin:
+        if u.id == op.id:
+            raise BizError(1001, "不能降级或停用当前登录的账号，请让另一位管理员操作")
+        active_admins = db.query(User).filter(
+            User.role == "admin", User.active == True).count()
+        if active_admins <= 1:
+            raise BizError(1001, "系统至少需要保留一个启用的管理员账号")
     u.display_name = data.display_name or u.display_name
     u.role = data.role
-    u.groups = data.groups
+    if data.groups is not None:
+        u.groups = data.groups
     u.active = data.active
     if data.password:
         u.password_hash = hash_password(data.password)
     db.commit()
-    write_audit(db, op.username, "user.update", u.username)
+    write_audit(db, op.username, "user.update", u.username,
+                f"role={u.role} active={u.active}" + ("（重置密码）" if data.password else ""))
     return ok(message="用户已更新")
 
 

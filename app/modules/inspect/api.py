@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.common.db import get_db
+from app.common.download import XLSX_MEDIA, ZIP_MEDIA, attachment
 from app.common.errors import ok, page as page_resp
 from app.common.auth import require_role
 from app.modules.inspect import core
@@ -33,8 +34,9 @@ class TplIn(BaseModel):
 
 
 class RunIn(BaseModel):
-    tpl_id: int
     device_ids: list[int] = []
+    item_ids: list[int] = []      # 直接选择的巡检脚本；为空时从 tpl_id 模板带入
+    tpl_id: int | None = None     # 可选：模板快捷载入脚本
     group_ids: list[int] = []
     concurrency: int = 10
 
@@ -50,6 +52,20 @@ def create_item(data: ItemIn, db: Session = Depends(get_db), _=Depends(require_r
     return ok({"id": i.id}, "巡检项已创建")
 
 
+@router.put("/items/{item_id}")
+def update_item(item_id: int, data: ItemIn, db: Session = Depends(get_db),
+                _=Depends(require_role("admin"))):
+    i = core.update_item(db, item_id, data.model_dump())
+    return ok({"id": i.id}, "巡检脚本已保存")
+
+
+@router.delete("/items/{item_id}")
+def delete_item(item_id: int, db: Session = Depends(get_db),
+                _=Depends(require_role("admin"))):
+    core.delete_item(db, item_id)
+    return ok(None, "巡检脚本已删除")
+
+
 @router.get("/templates")
 def list_tpls(db: Session = Depends(get_db), _=Depends(require_role("observer"))):
     return ok(core.list_tpls(db))
@@ -59,6 +75,20 @@ def list_tpls(db: Session = Depends(get_db), _=Depends(require_role("observer"))
 def create_tpl(data: TplIn, db: Session = Depends(get_db), _=Depends(require_role("admin"))):
     t = core.create_tpl(db, data.model_dump())
     return ok({"id": t.id}, "巡检模板已创建")
+
+
+@router.put("/templates/{tpl_id}")
+def update_tpl(tpl_id: int, data: TplIn, db: Session = Depends(get_db),
+               _=Depends(require_role("admin"))):
+    t = core.update_tpl(db, tpl_id, data.model_dump())
+    return ok({"id": t.id}, "巡检模板已保存")
+
+
+@router.delete("/templates/{tpl_id}")
+def delete_tpl(tpl_id: int, db: Session = Depends(get_db),
+               _=Depends(require_role("admin"))):
+    core.delete_tpl(db, tpl_id)
+    return ok(None, "巡检模板已删除")
 
 
 @router.post("/runs")
@@ -89,6 +119,16 @@ def get_run(run_id: int, db: Session = Depends(get_db), _=Depends(require_role("
     return ok(core.run_detail(db, run_id))
 
 
+@router.delete("/runs/{run_id}")
+def delete_run(run_id: int, db: Session = Depends(get_db),
+               user=Depends(require_role("operator"))):
+    """删除一批巡检记录及逐项结果、报告文件，带审计。"""
+    counts = core.delete_run(db, run_id)
+    write_audit(db, user.username, "inspect.delete", f"run#{run_id}",
+                f"清理 {counts['results']} 条结果 / {counts['items']} 子项 / {counts['logs']} 日志")
+    return ok(counts, "巡检记录已删除")
+
+
 @router.post("/runs/{run_id}/report")
 def make_report(run_id: int, db: Session = Depends(get_db), _=Depends(require_role("operator"))):
     path = core.generate_report(db, run_id)
@@ -104,3 +144,23 @@ def view_report(run_id: int, db: Session = Depends(get_db), _=Depends(require_ro
     else:
         path = run.report_path
     return FileResponse(path, media_type="text/html")
+
+
+@router.get("/runs/{run_id}/export")
+def export_run(run_id: int, db: Session = Depends(get_db), _=Depends(require_role("observer"))):
+    """导出巡检数据 Excel：汇总 + 明细 + 异常清单。文件名带批次时间。"""
+    content = core.build_export(db, run_id)
+    detail = core.run_detail(db, run_id)
+    stamp = core.stamp_of(detail["created_at"])
+    return attachment(
+        content, f"巡检数据_批次{run_id}_{stamp}.xlsx",
+        XLSX_MEDIA, f"inspect-run{run_id}-{stamp}.xlsx",
+    )
+
+
+@router.get("/runs/{run_id}/export-zip")
+def export_run_zip(run_id: int, db: Session = Depends(get_db), _=Depends(require_role("observer"))):
+    """打包巡检结果为 ZIP：每台设备一个纯文本（含元信息、实测值、判定、原始回显）。"""
+    content, zh_name, ascii_name = core.build_result_zip(db, run_id)
+    return attachment(content, zh_name, ZIP_MEDIA, ascii_name)
+

@@ -4,14 +4,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, Query, UploadFile, File
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.common.db import get_db
 from app.common.errors import ok
 from app.common.auth import require_role
 from app.modules.template import core, excel
-from app.modules.template.models import Template
 from app.modules.audit.core import write_audit
 
 router = APIRouter(prefix="/api/templates", tags=["模板中心"])
@@ -27,6 +25,19 @@ class TplIn(BaseModel):
     rollback_body: str = ""
     description: str = ""
     active: bool = True
+
+
+class CategoryIn(BaseModel):
+    name: str
+    key: str = ""          # 留空自动生成
+    description: str = ""
+    sort_order: int = 100
+
+
+class CategoryUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    sort_order: int | None = None
 
 
 class VarIn(BaseModel):
@@ -48,14 +59,33 @@ def list_templates(category: str | None = None, db: Session = Depends(get_db),
 
 @router.get("/categories")
 def list_categories(db: Session = Depends(get_db), _=Depends(require_role("observer"))):
-    """模板分类清单（含各分类真实数量）。"""
-    counts = dict(db.query(Template.category, func.count(Template.id)).group_by(Template.category).all())
-    return ok([
-        {"key": "config", "name": "配置下发", "desc": "带变量的结构化命令模板", "count": counts.get("config", 0)},
-        {"key": "snmp", "name": "SNMP", "desc": "SNMP v2c/v3 采集与加固模板", "count": counts.get("snmp", 0)},
-        {"key": "ssh", "name": "SSH 远程登录", "desc": "Stelnet/SSH 服务与用户配置", "count": counts.get("ssh", 0)},
-        {"key": "import", "name": "导入模板", "desc": "Excel 导入格式说明与下载", "count": counts.get("import", 0)},
-    ])
+    """模板分组清单（内置 + 自定义，含各分组真实数量）。"""
+    return ok(core.list_categories(db))
+
+
+@router.post("/categories")
+def create_category(data: CategoryIn, db: Session = Depends(get_db),
+                    user=Depends(require_role("admin"))):
+    c = core.create_category(db, data.model_dump())
+    write_audit(db, user.username, "template.category.create", c.name, f"key={c.key}")
+    return ok({"id": c.id, "key": c.key, "name": c.name}, "分组已创建")
+
+
+@router.put("/categories/{cid}")
+def update_category(cid: int, data: CategoryUpdate, db: Session = Depends(get_db),
+                    user=Depends(require_role("admin"))):
+    c = core.update_category(db, cid, data.model_dump(exclude_unset=True))
+    write_audit(db, user.username, "template.category.rename", c.name, f"id={cid}")
+    return ok({"id": c.id, "key": c.key, "name": c.name}, "分组已更新")
+
+
+@router.delete("/categories/{cid}")
+def delete_category(cid: int, move_to: str = "", db: Session = Depends(get_db),
+                    user=Depends(require_role("admin"))):
+    result = core.delete_category(db, cid, move_to)
+    write_audit(db, user.username, "template.category.delete", f"id={cid}",
+                f"模板转移 {result['moved']} 个至 {result['target']}")
+    return ok(result, "分组已删除")
 
 
 # ===== Excel 模板下载 / 上传解析 =====
@@ -121,6 +151,14 @@ def update_template(tid: int, data: TplIn, db: Session = Depends(get_db),
     t = core.update_template(db, tid, data.model_dump())
     write_audit(db, user.username, "template.update", t.name, f"版本 v{t.version}")
     return ok({"id": t.id, "version": t.version}, "模板已保存（版本递增）")
+
+
+@router.delete("/{tid}")
+def delete_template(tid: int, db: Session = Depends(get_db),
+                    user=Depends(require_role("admin"))):
+    t = core.delete_template(db, tid)
+    write_audit(db, user.username, "template.delete", t.name, f"id={tid}, builtin={t.builtin}")
+    return ok({"id": tid, "name": t.name}, "模板已删除")
 
 
 @router.post("/{tid}/preview")

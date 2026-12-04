@@ -1,4 +1,4 @@
-"""自助运维平台应用入口：装配路由、注册能力、启动任务引擎。"""
+"""自助运维助手应用入口：装配路由、注册能力、启动任务引擎。"""
 from __future__ import annotations
 
 import asyncio
@@ -27,6 +27,9 @@ from app.modules.backup.api import router as backup_router
 from app.modules.ztp.api import router as ztp_router
 from app.modules.notify.api import router as notify_router
 from app.modules.compliance.api import router as compliance_router
+from app.modules.help.api import router as help_router
+from app.modules.topo.api import router as topo_router
+from app.modules.dashboard.api import router as dashboard_router
 
 
 def seed_data() -> None:
@@ -50,6 +53,11 @@ def seed_data() -> None:
                 f"[密码自愈] 检测到 {settings.INIT_ADMIN_USER} 的密码与默认密码不一致，"
                 f"已在 dev 模式重置为 INIT_ADMIN_PASS。生产环境请关闭此行为。"
             )
+        # 模板分组是模板中心的基础能力，始终幂等写入（内置分组可重命名、不可删除）。
+        from app.modules.template.builtins import seed_builtin_categories
+        n_cats = seed_builtin_categories(db)
+        if n_cats:
+            log.info(f"内置模板分组已写入 {n_cats} 个")
         # 内置模板库：与演示数据解耦，默认开启（SEED_TEMPLATES=true）。
         # 这些是平台基础能力（SNMP/SSH/配置/导入模板），不是假设备数据。
         if settings.SEED_TEMPLATES:
@@ -57,6 +65,16 @@ def seed_data() -> None:
             n = seed_builtin_templates(db)
             if n:
                 log.info(f"内置模板库已写入 {n} 个模板")
+        # 巡检脚本是巡检中心的核心能力数据，不依赖演示开关，始终幂等写入。
+        from app.modules.inspect.builtins import seed_builtin_scripts
+        n_scripts = seed_builtin_scripts(db)
+        if n_scripts:
+            log.info(f"内置巡检脚本已写入 {n_scripts} 条")
+        # 开局模板与默认规则同样是快速开局的基础能力，不依赖演示开关。
+        from app.modules.ztp.builtins import seed_builtin_ztp
+        n_ztp = seed_builtin_ztp(db)
+        if n_ztp:
+            log.info(f"内置开局数据已写入 {n_ztp} 条")
         # 演示数据：默认关闭（SEED_DEMO=false），系统干净启动，只有管理员账号。
         # 需要开箱演示时在 .env 设 SEED_DEMO=true。
         if settings.SEED_DEMO:
@@ -65,15 +83,6 @@ def seed_data() -> None:
                 _seed_demo(db)
             from app.modules.compliance.core import seed_builtin_baselines
             seed_builtin_baselines(db)
-            from app.modules.ztp.models import ZtpRule as _ZtpRule
-            from app.models import Template as _Template
-            if db.query(_ZtpRule).count() == 0:
-                t = db.query(_Template).filter(_Template.name == "交换机开局基础配置").first()
-                db.add(_ZtpRule(
-                    name="接入交换机自动开局", match_type="serial_prefix",
-                    match_value="210235A", template_id=t.id if t else None,
-                    var_group="", priority=10, enabled=True,
-                ))
             log.info("演示种子数据已写入（SEED_DEMO=true）")
         else:
             log.info("演示数据已关闭（SEED_DEMO=false），系统干净启动")
@@ -87,7 +96,6 @@ def _seed_demo(db) -> None:
     from app.modules.asset.models import Device, DeviceGroup
     from app.modules.cred.models import Credential
     from app.modules.template.models import Template
-    from app.modules.inspect.models import InspectItem, InspectTpl
     from app.common.crypto import encrypt
 
     g1 = DeviceGroup(name="核心机房-A", dimension="room", description="A 机房核心区")
@@ -151,43 +159,12 @@ def _seed_demo(db) -> None:
             "undo vlan {{ vlan_id }}\n"
             "quit"
         ),
-        description="华为 VRP 交换机开局：主机名/VLAN/SSH/NTP/SNMP",
+        description="华为交换机开局：主机名/VLAN/SSH/NTP/SNMP",
         active=True,
     )
     db.add(tmpl)
 
-    items = [
-        InspectItem(name="CPU 与内存利用率", vendor="huawei", category="health",
-                    cmds=["display cpu-usage", "display memory-usage"],
-                    parse_rule={"type": "regex"},
-                    judge_rule={"type": "threshold", "warn": 70, "critical": 85, "lower_is_better": True},
-                    description="采集并判定 CPU/内存，超过 70% 关注、85% 异常"),
-        InspectItem(name="接口状态", vendor="huawei", category="interface",
-                    cmds=["display interface brief"],
-                    parse_rule={"type": "table"},
-                    judge_rule={"type": "status"},
-                    description="检查是否存在 down 端口"),
-        InspectItem(name="SSH 服务状态", vendor="huawei", category="compliance",
-                    cmds=["display current-configuration | include stelnet"],
-                    parse_rule={"type": "text"},
-                    judge_rule={"type": "presence", "expect": "stelnet server enable", "normal_state": "normal"},
-                    description="合规基线：必须开启 SSH"),
-        InspectItem(name="软件版本", vendor="huawei", category="health",
-                    cmds=["display version"],
-                    parse_rule={"type": "text"},
-                    judge_rule={"type": "presence", "expect": "VRP", "normal_state": "normal"},
-                    description="采集版本信息"),
-        InspectItem(name="LLDP 邻居", vendor="huawei", category="interface",
-                    cmds=["display lldp neighbor brief"],
-                    parse_rule={"type": "text"},
-                    judge_rule={"type": "presence", "expect": "GE0/0", "normal_state": "normal"},
-                    description="采集链路邻居"),
-    ]
-    db.add_all(items)
-    db.flush()
-    tpl = InspectTpl(name="接入交换机标准巡检", role="access",
-                     item_ids=[i.id for i in items], description="5 项常用巡检")
-    db.add(tpl)
+    # 巡检脚本与模板由 seed_builtin_scripts() 统一写入，不随演示数据开关变化。
     log.info("演示种子数据已写入")
 
 
@@ -198,20 +175,38 @@ async def lifespan(app: FastAPI):
     for w in settings.safe_check():
         log.warning(f"[安全检查] {w}")
     seed_data()
-    from app.engine.queue import queue
+    from app.engine.queue import queue, recover_stale_jobs
+    # 上次进程退出时没跑完的作业不能永远停在"执行中"
+    recover_stale_jobs()
     queue.start()
     yield
+    await queue.stop()
     log.info("应用已停止")
 
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.VERSION,
-    description="面向华为 VRP / 华三 Comware 网络设备的变更与巡检操作台",
+    description="面向华为 / H3C 网络设备的变更与巡检操作台",
     lifespan=lifespan,
 )
 
 app.add_exception_handler(BizError, biz_error_handler)
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    """兜底异常：统一返回 {code,message,data}。
+
+    否则 FastAPI 默认返回 {"detail": "Internal Server Error"}，
+    前端拿不到 message，只能弹一句"请求失败 (500)"，排障时完全没线索。
+    """
+    log.exception(f"未捕获异常 {request.method} {request.url.path}: {type(exc).__name__}: {exc}")
+    detail = f"{type(exc).__name__}: {exc}" if settings.DEBUG else "服务器内部错误，请查看服务端日志"
+    return JSONResponse(
+        status_code=500,
+        content={"code": 5000, "message": f"服务器内部错误（{detail}）", "data": None},
+    )
 
 # 注册能力路由
 app.include_router(audit_router)
@@ -224,6 +219,9 @@ app.include_router(backup_router)
 app.include_router(ztp_router)
 app.include_router(notify_router)
 app.include_router(compliance_router)
+app.include_router(help_router)
+app.include_router(topo_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/api/health")
@@ -243,6 +241,12 @@ WEB_DIST = BASE_DIR / "web" / "dist"
 if (WEB_DIST / "assets").exists():
     app.mount("/assets", StaticFiles(directory=WEB_DIST / "assets"), name="assets")
 
+# Web CHM 帮助页：单文件静态资源，供右上角“帮助”弹窗 iframe 内嵌。
+# 构建产物优先，未构建时回退到 public 源目录，便于开发期直接联调。
+HELP_DIR = WEB_DIST / "help" if (WEB_DIST / "help" / "index.html").exists() else BASE_DIR / "web" / "public" / "help"
+if (HELP_DIR / "index.html").exists():
+    app.mount("/help", StaticFiles(directory=HELP_DIR, html=True), name="help")
+
 
 @app.get("/{full_path:path}", include_in_schema=False)
 def spa_fallback(full_path: str):
@@ -250,7 +254,8 @@ def spa_fallback(full_path: str):
         return JSONResponse(status_code=404, content={"code": 1002, "message": "接口不存在", "data": None})
     index = WEB_DIST / "index.html"
     if index.exists():
-        return FileResponse(index)
+        # 入口页不缓存：每次构建后浏览器立即拿到新的 asset hash，不会停留在旧页面
+        return FileResponse(index, headers={"Cache-Control": "no-cache, must-revalidate"})
     return JSONResponse(
         status_code=200,
         content={

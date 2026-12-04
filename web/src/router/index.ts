@@ -21,6 +21,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'topo', name: 'topo', component: () => import('../pages/Topo.vue') },
       { path: 'audit', name: 'audit', component: () => import('../pages/Audit.vue') },
       { path: 'system', name: 'system', component: () => import('../pages/System.vue') },
+      { path: 'help', name: 'help', component: () => import('../pages/Help.vue') },
     ],
   },
 ]

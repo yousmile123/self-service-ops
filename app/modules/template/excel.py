@@ -12,26 +12,22 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.datavalidation import DataValidation
 
 # 设备导入列定义：(表头, 字段名, 示例值, 说明, 是否必填)
+# 设计原则：只保留"机器无法自动获取、且人工必须提供"的最小字段集。
+#   - 设备名/IP：设备名仅作台账占位（纳管后采集会同步为真实 sysname），IP 是身份标识 → 必填
+#   - SSH 账号/密码/端口：纳管凭证，机器无法推断 → 选填（留空也能建台账，只是不能纳管）
+#   - 厂商/角色：影响驱动与归类，给默认值 → 选填
+#   - 型号/版本/序列号/机房/U位等：登录纳管后自动采集或在设备详情补充 → 不进导入模板
 DEVICE_COLUMNS: list[tuple[str, str, str, str, bool]] = [
-    ("设备名称", "name", "SW-CORE-01", "唯一标识，建议 站点-角色-编号", True),
+    ("设备名称", "name", "SW-CORE-01", "台账占位名，可临时填写；纳管后自动同步为设备真实 sysname", True),
     ("管理IP", "mgmt_ip", "10.0.0.11", "设备管理地址，全局唯一", True),
-    ("厂商", "vendor", "huawei", "huawei / h3c", False),
-    ("型号", "model", "S5720-36C-EI", "设备型号", False),
-    ("版本", "version", "V500R005", "软件版本", False),
-    ("序列号", "serial", "210235A1", "设备 SN", False),
-    ("角色", "role", "core", "core/agg/access", False),
-    ("机房", "room", "A机房", "所在机房", False),
-    ("机柜", "rack", "A01", "机柜编号", False),
-    ("U位", "u_position", "U12", "机柜 U 位", False),
-    ("业务系统", "biz_system", "ERP", "承载业务", False),
-    ("维护人", "owner", "张工", "责任人", False),
-    ("备注", "note", "", "补充说明", False),
-    ("登录账号", "ssh_username", "admin", "SSH 登录用户名；填写后自动生成凭证", False),
-    ("登录密码", "ssh_password", "", "SSH 登录密码；AES-GCM 加密入库", False),
-    ("SSH端口", "ssh_port", "22", "默认 22", False),
-    ("特权密码", "enable_password", "", "enable 提权密码，可选", False),
-    ("凭证名称", "credential_name", "", "可选，留空自动用设备名生成", False),
+    ("登录账号", "ssh_username", "admin", "SSH 登录用户名；与登录密码一起填写即自动纳管，留空则仅建台账", False),
+    ("登录密码", "ssh_password", "请填写SSH密码", "SSH 登录密码；加密入库，请删除示例文字后填写真实密码", False),
+    ("SSH端口", "ssh_port", "22", "SSH 端口，默认 22", False),
+    ("厂商", "vendor", "huawei", "huawei / h3c / 华为 / H3C，也可填自定义厂商名，留空默认 huawei", False),
+    ("角色", "role", "core", "core/agg/access/security，也可填自定义角色，留空默认 access", False),
 ]
+# 纳管后自动采集、无需人工填写的字段（保留字段名供文档/接口说明）
+AUTO_COLLECTED_FIELDS = ("model", "version", "serial")
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
 HEADER_FONT = Font(color="FFFFFF", bold=True, size=11)
@@ -70,18 +66,16 @@ def build_device_import_template(with_example: bool = True) -> bytes:
         if col[4]:
             ws.cell(row=1, column=idx).fill = PatternFill("solid", fgColor="C00000")
 
-    # 厂商/角色/机房 下拉校验
+    # 厂商/角色下拉提示（宽松模式：仅作提示，允许自定义值）
     for col_letter, values in (
-        ("C", '"huawei,h3c"'),
-        ("G", '"core,agg,access"'),
+        ("H", '"huawei,h3c,华为,H3C"'),          # 厂商（第8列）
+        ("L", '"core,agg,access,security"'),      # 角色（第12列）
     ):
-        dv = DataValidation(type="list", formula1=values, allow_blank=True)
-        dv.error = "请从下拉列表选择"
-        dv.errorTitle = "无效值"
+        dv = DataValidation(type="list", formula1=values, allow_blank=True, showErrorMessage=False)
         ws.add_data_validation(dv)
         dv.add(f"{col_letter}2:{col_letter}500")
 
-    widths = [18, 16, 10, 20, 14, 16, 10, 12, 10, 10, 14, 12, 24]
+    widths = [18, 16, 14, 18, 10, 16, 20]
     for i, w in enumerate(widths, start=1):
         ws.column_dimensions[chr(64 + i)].width = w
     ws.freeze_panes = "A2"
@@ -94,7 +88,8 @@ def build_device_import_template(with_example: bool = True) -> bytes:
         info.append([header, "必填" if required else "选填", example, desc])
     info.append([])
     info.append(["导入步骤", "", "", "1) 本 Sheet 上方「设备导入」页填写设备；2) 删除示例行；3) 保存；4) 资源管理页点「Excel 导入」上传"])
-    info.append(["注意事项", "", "", "管理IP不能重复；必填项不能为空；首次导入建议先填 1 行试导入"])
+    info.append(["自动采集", "", "", "型号/版本/序列号无需填写：设备纳管成功后系统自动 SSH 登录采集并回填"])
+    info.append(["注意事项", "", "", "仅设备名称/管理IP必填；登录账号密码留空也能导入（仅建台账，不纳管）；管理IP不能重复"])
     for col, w in zip("ABCD", (16, 10, 22, 70)):
         info.column_dimensions[col].width = w
 
@@ -207,10 +202,26 @@ def parse_device_excel(data: bytes) -> tuple[list[dict], list[str]]:
             if not name or not ip:
                 errors.append(f"第 {row_no} 行：设备名称/管理IP 不能为空")
                 continue
-            # 中文值转 code（与前端粘贴导入保持一致）
-            role_map = {"核心": "core", "汇聚": "agg", "接入": "access"}
-            item["role"] = role_map.get(item.get("role", ""), item.get("role", "") or "access")
-            item["vendor"] = "h3c" if item.get("vendor") in ("华三", "H3C") else (item.get("vendor") or "huawei")
+            # SSH 账号密码选填：留空也能导入台账，只是不纳管（后续补凭证即可）
+            ssh_user = item.get("ssh_username", "")
+            ssh_pwd = item.get("ssh_password", "")
+            if ssh_pwd == "请填写SSH密码":
+                item["ssh_password"] = ""  # 示例占位文字不能当真密码入库
+            if not ssh_user or not ssh_pwd:
+                # 记为提示而非错误：不阻断导入，仅标记该行不纳管
+                item["_hint"] = "未填 SSH 账号/密码，将仅建台账不纳管"
+            # 已知别名归一为 code；其他值（含自定义厂商/角色）原样保留
+            role_map = {"核心": "core", "汇聚": "agg", "接入": "access", "安全设备": "security"}
+            _role = str(item.get("role") or "").strip()
+            item["role"] = role_map.get(_role, _role or "access")
+            _vendor = str(item.get("vendor") or "").strip()
+            _vendor_lower = _vendor.lower()
+            if _vendor in ("华三",) or _vendor_lower == "h3c":
+                item["vendor"] = "h3c"
+            elif _vendor in ("华为",) or _vendor_lower == "huawei":
+                item["vendor"] = "huawei"
+            else:
+                item["vendor"] = _vendor or "huawei"  # 自定义厂商名原样保留
             if item.get("ssh_port"):
                 try:
                     item["ssh_port"] = int(str(item["ssh_port"]).strip())

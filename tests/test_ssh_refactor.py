@@ -53,7 +53,8 @@ def main() -> None:
         H = {"Authorization": f"Bearer {token}"}
 
         # 1) Excel 模板含登录字段
-        check("模板列定义含登录账号/密码/端口", {"ssh_username", "ssh_password", "ssh_port", "enable_password"} <= {c[1] for c in DEVICE_COLUMNS})
+        check("模板列定义含登录账号/密码/端口", {"ssh_username", "ssh_password", "ssh_port"} <= {c[1] for c in DEVICE_COLUMNS})
+        check("模板不含自动采集字段", not ({"model", "version", "serial"} & {c[1] for c in DEVICE_COLUMNS}))
         xlsx = client.get("/api/templates/download/device-import", headers=H)
         check("Excel 模板下载 200", xlsx.status_code == 200, str(xlsx.status_code))
         wb = load_workbook(io.BytesIO(xlsx.content))
@@ -62,8 +63,8 @@ def main() -> None:
 
         # 2) 带登录信息的一行可被解析
         ws = wb["设备导入"]
-        values = ["EXCEL-SW-01", "10.99.0.31", "huawei", "S5720", "V500R005", "SN-EXCEL-01",
-                  "核心", "A机房", "A01", "U12", "ERP", "张工", "", "exceladmin", "Excel@123", "22", "", "excel-cred"]
+        # 新模板 7 列：设备名/管理IP/登录账号/登录密码/SSH端口/厂商/角色
+        values = ["EXCEL-SW-01", "10.99.0.31", "exceladmin", "Excel@123", "22", "huawei", "核心"]
         for col, value in enumerate(values, start=1):
             ws.cell(row=3, column=col, value=value)
         buf = io.BytesIO()

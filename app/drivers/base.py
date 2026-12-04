@@ -49,7 +49,7 @@ def get_vendor_profile(vendor: str) -> VendorProfile:
             confirm_map={"Are you sure": "y", "Continue?": "y", "This command will": "y"},
             rollback_prefix="undo ",
         )
-    # 默认华为 VRP
+    # 默认华为
     return VendorProfile(
         name="huawei",
         prompt_patterns=[r"<[^>]+>", r"\[[^\]]+\]"],
@@ -69,6 +69,10 @@ class BaseDriver:
         self.profile = get_vendor_profile(vendor)
         self.on_log = on_log or (lambda direction, content: None)
         self.connected = False
+        # 最近一次命令交互看到的设备提示符（如 <sw1> / [sw1]）。
+        # 设备没配 sysname 时，提示符就是它实际使用的名字，可作为设备名兜底。
+        self.last_prompt = ""
+        self.last_error = ""
 
     async def _log(self, direction: str, content: str) -> None:
         result = self.on_log(direction, content)

@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自助运维助手 操作手册 · Web CHM</title>
+<style>
+:root{
+  --primary:#1668DC; --primary-dark:#0E4FA8; --nav-bg:#0B1F3A; --nav-text:#C7D5E8;
+  --nav-hover:#1B3B63; --bg:#FFFFFF; --bg-soft:#F4F6FA; --border:#E5E8EF;
+  --text:#1F2733; --sub:#6B7280; --code-bg:#151B26; --code-text:#C9D5E4;
+  --mark:#FFF1A8; --toc-w:290px;
+}
+html[data-theme="sky"]{--primary:#2A9CE0;--primary-dark:#1B7EBC;--nav-bg:#EAF4FB;--nav-text:#315C79;
+  --nav-hover:#CFE7F6;--bg:#FFFFFF;--bg-soft:#F2F8FC;--border:#D9E9F3;--text:#1E3342;--sub:#6B8494;
+  --code-bg:#13293A;--code-text:#D7E9F5;}
+html[data-theme="forest"]{--primary:#17957A;--primary-dark:#10745E;--nav-bg:#12332C;--nav-text:#C3DED6;
+  --nav-hover:#245A4C;--bg:#FFFFFF;--bg-soft:#F1F7F4;--border:#DCEAE3;--text:#1E3029;--sub:#6B8279;
+  --code-bg:#112821;--code-text:#CFE6DC;}
+html[data-theme="midnight"]{--primary:#4FA3FF;--primary-dark:#2E86E0;--nav-bg:#0F141B;--nav-text:#9FB0C4;
+  --nav-hover:#232D3A;--bg:#1A212B;--bg-soft:#141A22;--border:#2C3644;--text:#DCE5F0;--sub:#8FA0B4;
+  --code-bg:#0C1117;--code-text:#B8C7D9;--mark:#6B5A11;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13.5px;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--bg);
+  color:var(--text);border-radius:3px;padding:5px 11px;line-height:1.4}
+button:hover{border-color:var(--primary);color:var(--primary)}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font-family:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--border);border-radius:3px;
+  background:var(--bg);color:var(--text);outline:none}
+input:focus{border-color:var(--primary)}
+
+/* 顶栏 */
+.chm-top{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:var(--bg);border-bottom:1px solid var(--border)}
+.chm-logo{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;margin-right:6px;white-space:nowrap}
+.chm-logo .gem{color:var(--primary);font-size:16px}
+.chm-ver{font-size:11px;color:var(--sub);border:1px solid var(--border);border-radius:9px;padding:1px 7px}
+.chm-top .spacer{flex:1}
+.chm-search{width:210px;position:relative}
+.chm-search input{width:100%;padding-right:24px}
+.chm-search .clear{position:absolute;right:6px;top:5px;border:0;background:transparent;color:var(--sub);padding:0 3px;font-size:14px}
+
+/* 主体 */
+.chm-body{flex:1;display:flex;min-height:0}
+.chm-toc{width:var(--toc-w);flex:0 0 var(--toc-w);background:var(--bg-soft);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;min-height:0}
+.toc-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg)}
+.toc-tab{flex:1;text-align:center;padding:9px 0;border:0;border-bottom:2px solid transparent;background:transparent;
+  color:var(--sub);font-size:12px}
+.toc-tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.toc-pane{flex:1;overflow:auto;padding:6px 0 20px}
+.toc-item{display:flex;align-items:center;gap:5px;padding:6px 12px;cursor:pointer;color:var(--text);
+  border-left:3px solid transparent;line-height:1.35}
+.toc-item:hover{background:var(--nav-hover);color:var(--primary)}
+.toc-item.active{background:rgba(22,104,220,.10);border-left-color:var(--primary);color:var(--primary);font-weight:600}
+.toc-item .arrow{width:12px;flex:0 0 12px;text-align:center;color:var(--sub);transition:transform .12s;user-select:none}
+.toc-item .arrow.open{transform:rotate(90deg)}
+.toc-item .txt{flex:1;min-width:0}
+.toc-item.chap{font-weight:600;font-size:13px;margin-top:2px}
+.toc-item.sec{padding-left:30px;font-size:12px;color:var(--sub)}
+.toc-children{display:none}
+.toc-children.show{display:block}
+.search-panel{display:none;padding:10px 12px}
+.search-panel.show{display:block}
+.search-summary{font-size:11px;color:var(--sub);margin:4px 0 10px}
+.search-result{padding:8px 9px;border:1px solid var(--border);border-radius:3px;margin-bottom:6px;cursor:pointer;background:var(--bg)}
+.search-result:hover{border-color:var(--primary)}
+.search-result .r-title{font-weight:600;font-size:12px;margin-bottom:3px}
+.search-result .r-snippet{font-size:11px;color:var(--sub);line-height:1.5;word-break:break-all}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+
+/* 内容 */
+.chm-content{flex:1;overflow:auto;background:var(--bg);padding:0 0 60px}
+.doc{max-width:980px;margin:0 auto;padding:30px 46px 80px;line-height:1.8}
+.doc h1{font-size:26px;color:var(--primary);border-bottom:3px solid var(--primary);padding-bottom:12px;margin:0 0 6px}
+.doc .meta{color:var(--sub);font-size:12px;margin-bottom:22px}
+.doc h2{font-size:19px;color:var(--primary-dark);border-left:4px solid var(--primary);padding-left:10px;
+  margin:34px 0 14px;scroll-margin-top:14px}
+.doc h3{font-size:15px;color:var(--text);margin:22px 0 8px;scroll-margin-top:14px;
+  border-bottom:1px dashed var(--border);padding-bottom:5px}
+.doc p{margin:9px 0}
+.doc strong{color:var(--primary-dark)}
+.doc a{color:var(--primary)}
+.doc table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;page-break-inside:avoid}
+.doc th{background:var(--primary);color:#fff;text-align:left;padding:8px 11px;border:1px solid var(--primary)}
+.doc td{border:1px solid var(--border);padding:7px 11px;vertical-align:top}
+.doc tr:nth-child(even) td{background:var(--bg-soft)}
+.doc code{font-family:Consolas,"Courier New",monospace;background:var(--bg-soft);border:1px solid var(--border);
+  border-radius:3px;padding:1px 5px;font-size:12px;color:#B42318}
+.doc pre{background:var(--code-bg);color:var(--code-text);padding:14px 17px;border-radius:6px;overflow:auto;
+  line-height:1.6;margin:14px 0}
+.doc pre code{background:transparent;border:0;color:inherit;padding:0}
+.doc ul,.doc ol{padding-left:24px;margin:9px 0}
+.doc li{margin:5px 0}
+.doc hr{border:0;border-top:1px solid var(--border);margin:26px 0}
+.doc blockquote{border-left:3px solid var(--primary);background:var(--bg-soft);margin:12px 0;padding:9px 15px;
+  color:var(--sub);border-radius:0 4px 4px 0}
+.doc .footer-note{margin-top:50px;padding-top:14px;border-top:1px solid var(--border);color:var(--sub);font-size:11px;text-align:center}
+
+/* 底栏 */
+.chm-status{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:14px;padding:0 14px;
+  background:var(--bg-soft);border-top:1px solid var(--border);font-size:11px;color:var(--sub)}
+.chm-status .spacer{flex:1}
+.chm-status .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);display:inline-block;margin-right:5px}
+
+/* 窄屏：目录抽屉化 */
+@media(max-width:820px){
+  :root{--toc-w:230px}
+  .doc{padding:22px 20px 60px}
+  .chm-search{width:140px}
+}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  .chm-top,.chm-toc,.chm-status{display:none!important}
+  .chm-body{display:block}
+  .chm-content{overflow:visible;padding:0}
+  .doc{max-width:none;padding:0;color:#000}
+  .doc h2,.doc h3,.doc strong,.doc a{color:#000}
+  .doc pre{background:#F4F4F4;color:#222;border:1px solid #ccc}
+}
+</style>
+</head>
+<body data-theme="ocean">
+<div class="chm-top">
+  <div class="chm-logo"><span class="gem">◆</span>自助运维助手 操作手册 <span class="chm-ver">v0.1.0 · Web CHM</span></div>
+  <button id="btnPrev" title="上一篇 (Alt+←)">← 上篇</button>
+  <button id="btnNext" title="下一篇 (Alt+→)">下篇 →</button>
+  <button id="btnHome" title="回到目录首页">首页</button>
+  <span class="spacer"></span>
+  <div class="chm-search"><input id="search" type="search" placeholder="搜索手册（标题 / 正文）…" autocomplete="off"><button class="clear" id="searchClear" title="清除">×</button></div>
+  <button id="btnTheme" title="切换配色">◐ 主题</button>
+  <button id="btnFont" title="切换字号">A+ 字号</button>
+  <button id="btnPrint" title="打印 / 另存 PDF">🖨 打印</button>
+  <button id="btnNew" title="在新窗口打开">↗ 新窗口</button>
+</div>
+<div class="chm-body">
+  <aside class="chm-toc">
+    <div class="toc-tabs">
+      <button class="toc-tab active" data-tab="toc">目录</button>
+      <button class="toc-tab" data-tab="search">搜索</button>
+    </div>
+    <div id="tocPane" class="toc-pane"><div id="toc"></div></div>
+    <div id="searchPanel" class="search-panel">
+      <div class="search-summary" id="searchSummary">输入关键词回车搜索</div>
+      <div id="searchResults"></div>
+    </div>
+  </aside>
+  <main class="chm-content" id="content">
+    <article class="doc">
+      <h1>自助运维助手 操作手册</h1>
+      <div class="meta">版本 v0.1.0 ｜ 适用对象：网络运维工程师、管理员 ｜ 最后更新：2026-12-04</div>
+      <hr />
+      <section class="chapter" id="ch-01"><h2>前言</h2>
+<div id="ch-01-01">
+<p>本手册面向网络设备批量运维场景，覆盖平台的全部功能模块。平台采用「总览 → 资源 → 模板 → 作业 → 巡检 → 合规 → 备份 → 开局 → 拓扑 → 审计 → 系统」的工作链路，所有变更类操作均经过预演、确认、审计三步留痕。</p>
+<p><strong>阅读建议</strong></p>
+<ul>
+<li>初次使用：先读第 1 章「快速开始」和第 2 章「角色与权限」，再按实际工作查阅对应模块。</li>
+<li>日常运维：重点看第 7 章配置下发、第 8 章巡检中心、第 9 章备份中心。</li>
+<li>管理员：务必读第 2 章权限矩阵、第 12 章审计、第 13 章系统设置。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-02"><h2>1 快速开始</h2>
+<div id="ch-02-01">
+
+</div>
+<div id="ch-02-02">
+<h3>1.1 登录</h3>
+<ol>
+<li>打开平台地址（默认 <code>http://127.0.0.1:8000</code>），未登录时自动跳转到登录页。</li>
+<li>输入用户名和密码，点击「登录」。初始管理员账号为 <code>admin / Admin@123456</code>。</li>
+<li>登录成功后自动跳转到「总览」页，左侧显示当前账号可用的功能菜单。</li>
+</ol>
+<p>说明：登录令牌保存在浏览器 localStorage（键名 <code>ops_token</code>），随请求以 <code>Authorization: Bearer &lt;token&gt;</code> 发送；令牌过期或 401 时自动清除并跳回登录页。登录行为会写入审计日志（含来源 IP）。</p>
+</div>
+<div id="ch-02-03">
+<h3>1.2 界面布局</h3>
+<table>
+<thead>
+<tr>
+<th>区域</th>
+<th>位置</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>侧边导航</td>
+<td>左侧</td>
+<td>12 个功能菜单，按 order 排序；点击切换页面</td>
+</tr>
+<tr>
+<td>顶栏</td>
+<td>上方</td>
+<td>当前模块名称、账号下拉（角色、帮助中心、退出登录）、主题切换、右上角「帮助」入口</td>
+</tr>
+<tr>
+<td>内容区</td>
+<td>中间</td>
+<td>当前页面内容，可滚动</td>
+</tr>
+<tr>
+<td>状态栏</td>
+<td>底部</td>
+<td>运行中作业数、驱动模式（Mock 模拟 / SSH CLI）、版本号</td>
+</tr>
+</tbody>
+</table>
+<p>提示：底部状态栏每 5 秒轮询一次运行中作业数量；驱动模式为 Mock 时设备交互为模拟回显，为 SSH CLI 时连接真实设备。</p>
+</div>
+<div id="ch-02-04">
+<h3>1.2.1 帮助中心（右上角「帮助」）</h3>
+<p>顶栏最右侧的「帮助」按钮打开<strong>帮助中心</strong>：全屏内嵌 Web CHM 版操作手册，无需离开当前页即可查阅。</p>
+<ul>
+<li><strong>Web CHM 手册</strong>：单文件网页版帮助，左侧目录树（章/节两级）+ 搜索 + 上/下篇 + 主题切换 + 打印，双击离线文件也能用。</li>
+<li>弹窗头部可「下载 Web 版」「下载 PDF」「下载 CHM」或「新窗口打开」；手册配色自动跟随平台当前主题。</li>
+<li>账号下拉里的「帮助中心（独立页）」进入 <code>#/help</code>，是可收藏、可分享的独立手册页。</li>
+<li>四种交付物也可通过接口获取：<code>GET /api/help/manifest</code>（清单）、<code>GET /api/help/download/{key}</code>（key 取 <code>webchm</code> / <code>pdf</code> / <code>chm</code> / <code>markdown</code>）。</li>
+</ul>
+</div>
+<div id="ch-02-05">
+<h3>1.3 典型工作流</h3>
+<pre><code>设备管理（录入/导入）
+   ↓
+凭证管理（绑定 SSH 账号）
+   ↓
+模板中心（准备命令模板）
+   ↓
+配置下发（选模板 → 选设备 → 配变量 → 预演 → 确认 → 执行 → 回滚）
+   ↓
+巡检中心 / 备份中心 / 合规基线（日常检查与留档）
+   ↓
+审计（追溯所有操作）
+</code></pre>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-03"><h2>2 角色与权限</h2>
+<div id="ch-03-01">
+
+</div>
+<div id="ch-03-02">
+<h3>2.1 三种角色</h3>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>级别</th>
+<th>典型能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观察者 observer</td>
+<td>0</td>
+<td>全站只读：查看设备、模板、作业、巡检、备份、审计等</td>
+</tr>
+<tr>
+<td>操作员 operator</td>
+<td>1</td>
+<td>在只读基础上，可录入设备、创建作业、预演、发起巡检/备份/合规比对</td>
+</tr>
+<tr>
+<td>管理员 admin</td>
+<td>2</td>
+<td>全部权限，含执行变更、回滚、凭证明文、模板与分组管理、用户管理</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="ch-03-03">
+<h3>2.2 权限分工的关键点</h3>
+<ul>
+<li><strong>创建权与执行权分离</strong>：操作员可以创建下发作业并生成预演，但「确认并执行」「一键回滚」「中止作业」中的高危动作仅管理员可用。这是平台最重要的安全设计。</li>
+<li><strong>凭证明文</strong>：查看凭证密码仅管理员可用，且必须二次确认，操作会写审计。</li>
+<li><strong>菜单按角色过滤</strong>：左侧菜单读取能力注册表的 <code>min_role</code>，观察者看不到「系统设置」「凭证管理」，不会点进去撞 403；低权限用户直接访问 URL 仍会被后端拦截。</li>
+<li><strong>执行按钮前端也拦一道</strong>：下发向导的「确认并执行」对非管理员置灰并提示"当前为观察者/操作员，只能预演，执行需管理员"，减少"点了才知道不行"的挫败感。后端接口仍是最终防线。</li>
+</ul>
+</div>
+<div id="ch-03-04">
+<h3>2.3 权限矩阵速查</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>observer</th>
+<th>operator</th>
+<th>admin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>查看设备/模板/作业/巡检/备份/审计</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>新增/编辑/删除设备、设备分组</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>查看凭证列表、试连</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>查看凭证明文</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>模板预览、Excel 解析</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>模板增删改、分组管理、变量管理</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>创建作业、生成预演</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>中止作业、续跑未成功设备</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>确认执行、执行、回滚</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>发起巡检、备份、合规比对</td>
+<td>—</td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>新增巡检项/模板、合规基线/规则</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>开局规则增删改</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>用户管理（新增/改角色/停用/重置密码）、通知渠道配置</td>
+<td>—</td>
+<td>—</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-04"><h2>3 总览（Dashboard）</h2>
+<div id="ch-04-01">
+<p><strong>定位</strong>：设备态势、风险待办与今日作业的一屏看板。数据由 <code>/api/dashboard/summary</code> 一次聚合返回，点「刷新」重新加载。</p>
+<p><strong>主要分区</strong></p>
+<ul>
+<li>5 个 KPI 卡片：设备总数（厂商构成）、在线率（在线/已检测）、待处理异常（连接失败 + 采集异常）、备份覆盖（已备份/未备份）、运行中作业（今日作业数与失败数）。</li>
+<li>设备健康：一条四段堆叠条（在线 / 采集异常 / 连接失败 / 未检测）+ 图例数字，下面按角色列出设备分布条形图。</li>
+<li>待办事项：连接失败与采集异常设备名单、未做过配置备份、未配置登录凭证、维保 90 天内到期、最近一次巡检异常项，按风险排序，点击直达对应页面。</li>
+<li>最近作业表：<code># / 类型 / 状态 / 成功/设备数 / 操作人 / 创建时间</code>。</li>
+<li>备份与巡检：最近一次备份时间与设备、近 7 天快照数、最近巡检四态统计（正常/关注/异常/不可达）。</li>
+<li>快速入口：批量下发、批量巡检、配置备份、拓扑。</li>
+</ul>
+<p><strong>操作</strong></p>
+<ul>
+<li>点击 KPI 卡片或健康图例跳转：设备总数/在线率/待处理 → 资源管理（自动带上对应状态筛选）；备份覆盖 → 备份中心；运行中作业 → 配置下发。</li>
+<li>点击「纳管设备」进入资源管理；点击最近作业行进入配置下发。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-05"><h2>4 资源管理（Assets）</h2>
+<div id="ch-05-01">
+<p><strong>定位</strong>：设备与分组的唯一台账，支持单台录入与 Excel 批量纳管。</p>
+</div>
+<div id="ch-05-02">
+<h3>4.1 设备台账</h3>
+<p>页面顶部是可收起的「快速上手」三步引导，下面是 4 个 KPI（设备总数、在线设备、待处理异常、配置备份覆盖）、查询工具栏和设备表格。</p>
+<p><strong>列表列</strong>：设备名（下方带角色与资产编号）、管理 IP、厂商、型号/版本、序列号、配置备份、连接状态、操作。</p>
+<ul>
+<li>工具栏支持「设备名 / 管理 IP / 序列号 / 资产编号」关键字查询、「全部状态」筛选（在线 / 待处理 / 连接失败 / 采集异常 / 未检测）、分组筛选，点击圆形按钮刷新。</li>
+<li>KPI「在线设备」「待处理异常」可直接点击，等于按对应状态筛选列表，再点一次取消。</li>
+<li>「配置备份」列显示该设备最近一次快照时间与大小，没有快照显示「未备份」，可据此判断谁还缺配置备份。</li>
+<li>双击表格行进入编辑；行操作：「编辑」「测试连接」「重新采集」「记录」「删除」（软删除，二次确认）。</li>
+<li>工具栏「导出台账」按<strong>当前筛选条件</strong>导出 CSV（设备名 / 管理 IP / 厂商 / 型号 / 版本 / 序列号 / 资产编号 / 维保到期 / 角色 / 业务系统 / 责任人 / 分组 / 标签 / 连接状态 / 最近检测时间 / 失败原因 / 是否纳管 / 登录账号 / 最近备份时间 / 备份大小共 20 列），带 BOM 可直接用 Excel 打开，适合做维保到期梳理和交接清单。</li>
+</ul>
+<blockquote>
+<p>平台按「不到现场」的远程运维场景设计，台账只保留远程可用的信息。原「机房 / 机柜 / U 位」属于现场盘点字段，已从界面与导入模板移除（库中老数据保留不删），需要物理位置请记在「备注」。</p>
+</blockquote>
+</div>
+<div id="ch-05-03">
+<h3>4.2 新增/编辑设备</h3>
+<p>点击「新增设备」打开居中弹窗，表单分区如下：</p>
+<table>
+<thead>
+<tr>
+<th>分区</th>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础信息</td>
+<td>设备名称、管理 IP、厂商、角色</td>
+<td>名称和 IP 必填；厂商/角色支持选择或自定义输入</td>
+</tr>
+<tr>
+<td>设备信息</td>
+<td>型号、版本、序列号</td>
+<td>新增时无需填写；纳管后 SSH 自动采集，编辑时只读展示</td>
+</tr>
+<tr>
+<td>资产信息</td>
+<td>资产编号、维保到期、带外管理地址</td>
+<td>选填；用于资产对账与维保提醒，带外地址填 iBMC/iLO</td>
+</tr>
+<tr>
+<td>业务与标签</td>
+<td>业务系统、分组、标签</td>
+<td>分组多选；标签可回车创建</td>
+</tr>
+<tr>
+<td>SSH 登录</td>
+<td>使用已有凭证 / 直接填写账号密码</td>
+<td>二选一；可点「测试 SSH 连接」验证</td>
+</tr>
+<tr>
+<td>备注</td>
+<td>备注</td>
+<td>选填，物理位置等补充信息可记在这里</td>
+</tr>
+</tbody>
+</table>
+<p><strong>重要</strong>：设备名称、型号、版本、序列号由纳管后 SSH 自动采集，无需认真填写。
+- <strong>设备名称</strong>：新增/导入时填的名称只是占位，<strong>采集成功后会自动同步为设备真实 <code>sysname</code></strong>。因此请保证管理 IP 与 SSH 凭证准确。名称旁不挂任何角标，界面保持干净；采集是否真的连上了设备，看顶部橙色「模拟驱动」提示条与「记录」里的原始回显。
+- <strong>出厂默认名不覆盖</strong>：设备若从未配置 <code>sysname</code>（显示为 <code>H3C</code>、<code>Huawei</code>、<code>switch01</code> 这类出厂默认名），平台<strong>不会</strong>用它覆盖你填写的名称——否则多台设备会全部同名，比乱填更难分辨。此时只同步型号/版本/序列号，并提示「建议先在设备上配置 sysname」。
+- <strong>厂商自动纠正</strong>：台账里的厂商是人工填的，采集时会按设备回显（<code>H3C Comware</code> / <code>Huawei VRP</code>）自动纠正，避免填错厂商导致命令集与解析全错。
+- <strong>型号/版本/序列号</strong>：由设备自动采集，无需手工填写。H3C 的序列号取自 <code>display device manuinfo</code>，华为取自 <code>display esn</code>。
+- <strong>模拟驱动（DRIVER_MODE=mock）不写台账</strong>：模拟模式下采集只更新在线状态，<strong>不会</strong>把平台编造的名称/型号写进台账。页面顶部会显示橙色提示条，采集完成时也会弹窗说明「未连接真实设备」。要采集真实信息，请在 <code>.env</code> 中设置 <code>DRIVER_MODE=ssh</code> 后重启服务。
+- 填了 SSH 账号密码会自动生成凭证并加密入库，创建后后台自动采集。管理 IP 支持 IPv4/IPv6 格式。</p>
+</div>
+<div id="ch-05-04">
+<h3>4.3 Excel 批量导入</h3>
+<ol>
+<li>点击「下载导入模板」获取 Excel 空白模板。</li>
+<li>点击「批量导入」打开三步向导：选择文件 → 解析预览 → 确认导入。</li>
+<li>上传 <code>.xlsx/.xls</code> 后点「下一步：解析预览」，系统只预览不写库；也可折叠面板「没有 Excel？直接粘贴表格数据」用 Tab 分隔粘贴。</li>
+<li>预览列：设备名、管理 IP、厂商、角色、登录账号、登录密码、导入结果（「可纳管」或「仅建台账」）。</li>
+<li>点击「确认导入 N 台」，结果页显示成功导入、重复跳过、错误行。</li>
+</ol>
+<p><strong>导入模板字段（共 7 列）</strong>：设备名称（唯一标识）、管理 IP（全局唯一）、登录账号、登录密码、SSH 端口（默认 22）、厂商（huawei/h3c/华为/H3C/自定义）、角色（core/agg/access/security/自定义）。</p>
+<p><strong>注意</strong>：未填账号密码的行「仅建台账」，不会被纳管；重复的管理 IP 或序列号会跳过，不覆盖已有数据。</p>
+</div>
+<div id="ch-05-05">
+<h3>4.4 重新采集</h3>
+<p>对已纳管设备点击「重新采集」，系统重新 SSH 连接设备，依次执行：</p>
+<table>
+<thead>
+<tr>
+<th>采集项</th>
+<th>命令</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>厂商 / 型号 / 版本</td>
+<td><code>display version</code></td>
+<td>同时用回显识别真实厂商并纠正台账</td>
+</tr>
+<tr>
+<td>设备名</td>
+<td><code>display current-configuration \| include sysname</code></td>
+<td>配置里没有 sysname 时，退回登录提示符（如 <code>&lt;sw1&gt;</code>）兜底</td>
+</tr>
+<tr>
+<td>序列号</td>
+<td>H3C <code>display device manuinfo</code> / 华为 <code>display esn</code></td>
+<td>序列号不在配置文件里，必须单独取</td>
+</tr>
+</tbody>
+</table>
+<p>采集成功后名称不会被加任何标记；若名称发生变化，会提示「设备名已从「旧名」同步为「新名」」。失败时状态列写回「不可达 / 采集异常」及具体原因，鼠标悬停即可看到。</p>
+<p><strong>排查"设备名对不上"</strong>：先看页面顶部有没有橙色「模拟驱动」提示条——如果有，说明当前根本没连设备，采集结果是平台模拟的；再点「记录」看原始回显里 <code>sysname</code> 那行到底是什么；仍对不上就看是不是出厂默认名（见上）。</p>
+</div>
+<div id="ch-05-06">
+<h3>4.5 采集记录（数据在哪看、怎么下载）</h3>
+<p>每次采集（手动「重新采集」、批量导入后的自动采集、以及「测试连接」）都会留一条记录，包含<strong>原始回显全文</strong>和<strong>解析结果</strong>，不会因为下一次采集而覆盖。</p>
+<ul>
+<li>入口一：页面右上角「采集记录」按钮，打开全部设备的采集记录。</li>
+<li>入口二：设备行操作里的「记录」，只看这一台设备的记录。</li>
+</ul>
+<p>记录列表列：采集时间、设备、管理 IP、结果（采集成功/解析异常/连接失败）、采集到的信息、耗时、触发方式、回显字符数。</p>
+<table>
+<thead>
+<tr>
+<th>想做什么</th>
+<th>怎么做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平台内看原始回显</td>
+<td>点行内「查看」，右侧抽屉展示完整回显（含每条命令与设备输出）</td>
+</tr>
+<tr>
+<td>下载单条记录</td>
+<td>点行内「下载」，得到 <code>discovery_{管理IP}_{记录号}.txt</code>，含采集时间/设备/IP/解析结果抬头 + 原始回显</td>
+</tr>
+<tr>
+<td>批量导出汇总</td>
+<td>抽屉右上「导出全部 (CSV)」，用 Excel 打开，含设备名、型号、版本、序列号、耗时、失败原因</td>
+</tr>
+<tr>
+<td>复制回显</td>
+<td>详情页「复制全文」，粘贴到工单或文档</td>
+</tr>
+</tbody>
+</table>
+<p><strong>说明</strong>：这里看到的是设备原始输出（未加工）；台账里的设备名/型号/版本是解析后的最新值。两者对不上时，以采集记录里的原始回显为准排查。</p>
+</div>
+<div id="ch-05-07">
+<h3>4.6 设备分组</h3>
+<p>通过接口 <code>POST /api/assets/groups</code> 创建分组，设备编辑时在多选框中归属。下发向导第二步可按分组批量选择设备。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-06"><h2>5 凭证管理（Credentials）</h2>
+<div id="ch-06-01">
+<p><strong>定位</strong>：SSH 口令加密入库，明文查看需二次确认并写审计。</p>
+</div>
+<div id="ch-06-02">
+<h3>5.1 凭证列表</h3>
+<p>表格列：凭证名称、用户名、口令（掩码）、特权密码（已设置/无）、SSH 端口、协议优先（CLI/NETCONF）、超时、重试、操作。</p>
+</div>
+<div id="ch-06-03">
+<h3>5.2 新增/编辑凭证</h3>
+<p>点击「新增凭证」打开抽屉，填写：凭证名称、用户名、密码、特权密码（enable）、SSH 端口、协议优先级、超时（秒）、重试次数、备注。编辑时密码留空表示不修改。</p>
+</div>
+<div id="ch-06-04">
+<h3>5.3 查看明文与试连</h3>
+<ul>
+<li>「查看」：二次确认后显示用户名和密码，操作写审计 <code>credential.reveal</code>（仅管理员）。</li>
+<li>「试连」：填目标设备管理 IP 和厂商，点「开始试连」，系统执行 <code>display version</code> 并显示回显（截断 600 字符）。</li>
+</ul>
+<p><strong>注意</strong>：试连始终使用真实 SSH 驱动，不受「Mock 模拟 / SSH CLI」开关影响；试连结果（成功或失败）写审计。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-07"><h2>6 模板中心（Templates）</h2>
+<div id="ch-07-01">
+<p><strong>定位</strong>：平台上所有「可复用的命令 + 规则」资产都在这里，分两块：</p>
+<ul>
+<li><strong>配置模板</strong>：SNMP / SSH / 配置下发 / 导入模板，Jinja2 + JSON Schema，可下载可上传；</li>
+<li><strong>巡检脚本</strong>：一组采集命令 + 一条判定规则，供巡检中心第二步勾选。</li>
+</ul>
+<p>页头右上角的「配置模板 / 巡检脚本」切换这两块，互不干扰。</p>
+</div>
+<div id="ch-07-02">
+<h3>6.1 模板分组</h3>
+<p>顶部「管理分组」按钮打开分组管理弹窗，可新建、重命名、删除分组。删除分组时必须选择组内模板的转移目标，不会丢模板。内置分组（配置下发、SNMP、SSH 远程登录、导入模板）可重命名但不可删除。模板列表操作列的「移动」下拉可把模板移到任意分组。</p>
+</div>
+<div id="ch-07-03">
+<h3>6.2 模板列表与详情</h3>
+<p>按分组 Tab 切换，模板行操作：编辑、下载（JSON 文件）、删除、移动。点击模板查看详情：变量字段、命令正文、回滚命令、渲染预览。</p>
+<p><strong>演示模板</strong>：「接口描述批量标注（华为）」和「设备批量导入模板（Excel 列定义）」两个模板用于展示变量和 Schema 写法，显示橙色「演示 · 保留」标签，不可删除；其余模板（含预置模板）均可自由删除，删除后不自动恢复，历史作业仍可查看。</p>
+</div>
+<div id="ch-07-04">
+<h3>6.3 新建/编辑模板</h3>
+<p>抽屉内填写：模板名称、分类、适用厂商、角色、描述，以及三部分核心内容：</p>
+<ul>
+<li><strong>变量字段表</strong>：变量名（须匹配 <code>^[A-Za-z_][A-Za-z0-9_]*$</code> 且不可重复）、显示名、类型（string/integer/number/boolean）、必填、默认值、选项或正则。可点「从命令正文识别变量」自动提取 <code>{{ 变量名 }}</code>。</li>
+<li><strong>JSON Schema 文本框</strong>：与字段表双向同步。</li>
+<li><strong>命令正文</strong>：Jinja2 语法，支持 <code>{{ 变量 }}</code> 与 <code>{{ 变量 | default('值') }}</code>。</li>
+<li><strong>回滚命令正文</strong>：结构化回滚命令，用于生成一键回滚。</li>
+</ul>
+<p>保存时若内容变更，版本号自动 +1，历史作业记录原版本号。</p>
+</div>
+<div id="ch-07-05">
+<h3>6.4 渲染预览</h3>
+<p>在详情区点「渲染预览」，填写变量值后提交，系统按 Schema 校验并渲染出最终命令，用于下发前核对。</p>
+</div>
+<div id="ch-07-06">
+<h3>6.5 Excel 清单解析</h3>
+<p>「导入模板」分类下提供三个下载：设备批量导入模板、SNMP 批量配置清单、SSH 批量配置清单。选择 Excel 文件后点「解析设备导入表」或「解析配置清单」，仅预览不写库。</p>
+</div>
+<div id="ch-07-07">
+<h3>6.6 内置快速开局模板</h3>
+<p>平台预置两份快速开局模板，可在「配置下发」分组中直接使用：</p>
+<table>
+<thead>
+<tr>
+<th>模板</th>
+<th>适用</th>
+<th>变量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>接入交换机快速开局（华为）</td>
+<td>接入层交换机</td>
+<td>hostname、vlan_id、ntp_server、snmp_community</td>
+</tr>
+<tr>
+<td>安全设备快速开局（华为）</td>
+<td>防火墙/安全设备</td>
+<td>hostname、mgmt_ip、gateway、dns_server、ntp_server、log_host</td>
+</tr>
+</tbody>
+</table>
+<p>两份模板的所有可选变量均带 Jinja 默认值，既可用于下发作业，也可用于开局回连渲染，无需补全变量即可生成完整配置。</p>
+</div>
+<div id="ch-07-08">
+<h3>6.7 巡检脚本库</h3>
+<p>页头切到「巡检脚本」，这里管理巡检中心第二步能勾选的全部脚本。每个脚本 = <strong>一组采集命令 + 一条判定规则</strong>，内置 7 条开箱可用，也可自建。</p>
+<p>列表中「内置」标记的脚本等同于模板中心里的演示模板：<strong>可改命令、可改规则，但不能改名、不能删除</strong>（改名会导致重启后种子重复插入，删除也会在重启后复活）。自建脚本可自由增删改，删除时会自动从所有引用它的巡检组合模板中移除。</p>
+<p>字段说明：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>名称</td>
+<td>脚本显示名，建议写清检查项（如"CPU 与内存利用率"）</td>
+</tr>
+<tr>
+<td>分类</td>
+<td>健康状态 / 接口链路 / 合规检查，用于筛选和报告归类</td>
+</tr>
+<tr>
+<td>适用厂商</td>
+<td><code>huawei</code> / <code>h3c</code> / <code>any</code>，决定采集命令是否做等价替换</td>
+</tr>
+<tr>
+<td>采集命令</td>
+<td>一行一条，会在同一次 SSH 会话内顺序执行</td>
+</tr>
+<tr>
+<td>判定方式</td>
+<td>见下表，决定"采集结果怎么算异常"</td>
+</tr>
+<tr>
+<td>关注/异常阈值</td>
+<td>仅阈值类判定使用</td>
+</tr>
+<tr>
+<td>期望内容/正则</td>
+<td>必须包含、禁止包含、正则类判定使用</td>
+</tr>
+<tr>
+<td>说明</td>
+<td>展示在巡检详情，写清判定依据便于交接</td>
+</tr>
+</tbody>
+</table>
+<p>判定方式（这是最容易配错的地方）：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>适用场景</th>
+<th>判定逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅采集</td>
+<td>只留证不判定</td>
+<td>永远正常</td>
+</tr>
+<tr>
+<td>阈值</td>
+<td>CPU/内存/温度等百分比</td>
+<td>取回显里<strong>最大值</strong>（最坏值）对比 warn/critical，配了 pattern 则精确提取该项</td>
+</tr>
+<tr>
+<td>必须包含</td>
+<td>检查某配置是否存在</td>
+<td>回显含 <code>期望内容</code> 为正常，否则异常</td>
+</tr>
+<tr>
+<td>禁止包含</td>
+<td>检查违规配置</td>
+<td>回显含 <code>期望内容</code> 为异常</td>
+</tr>
+<tr>
+<td>接口 down</td>
+<td><code>display interface brief</code></td>
+<td>存在 down 端口为异常</td>
+</tr>
+<tr>
+<td>正则</td>
+<td>复杂格式匹配</td>
+<td>回显匹配 <code>正则</code> 为正常</td>
+</tr>
+<tr>
+<td>数值阈值</td>
+<td>CRC 错包、丢包数等计数</td>
+<td>按 <code>正则</code> 提取数字后与阈值比较</td>
+</tr>
+</tbody>
+</table>
+<p>展开任意一行可看完整采集命令与判定规则，改完规则下一次巡检立即生效，不用重启服务。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-08"><h2>7 配置下发（Deploy）</h2>
+<div id="ch-08-01">
+<p><strong>定位</strong>：批量下发配置的执行中心。默认打开就是下发记录列表（含每台设备的进度矩阵），<strong>不显示设备选择</strong>；点「发起下发」才进入「选模板 → 选目标 → 配变量 → 预演 → 执行」向导。列表<strong>只列配置下发与回滚</strong>；巡检批次在「巡检中心」、备份批次在「备份中心」各自的记录列表里看，不在这里混排。</p>
+</div>
+<div id="ch-08-02">
+<h3>7.1 发起下发（五步向导）</h3>
+<p>从配置下发点「发起下发」进入向导：</p>
+<p><strong>第 1 步 选模板</strong>：可用模板名称/说明/厂商/角色搜索，按分组筛选。点击模板行弹出全屏预览（命令正文逐行带行号、回滚命令、变量定义表），底部「取消选择」或「使用此模板」；表格操作列「全文查看」可随时重开。</p>
+<p><strong>第 2 步 选目标</strong>：可按分组多选设备，也可搜索后逐台勾选。超过危险阈值（默认 20 台）时系统会提示需要管理员确认。</p>
+<p><strong>第 3 步 配变量</strong>：按模板 Schema 填写变量（必填项带 <code>*</code>），设置并发数（1-30）、放量方式（灰度：1 台 → 10% → 全量；或全量一次下发）、危险命令选项。</p>
+<p><strong>第 4 步 预演确认</strong>：点「生成预演」，显示影响设备数、命令总数、危险命令、模板版本，以及逐台命令预览（前 20 台）。逐台命令框可<strong>点击放大到全屏查看</strong>（也可点「放大查看」），逐行展示渲染后的命令与 Diff，底部「取消」或「返回预演」，方便执行前逐条核对。务必核对后勾选「我已核对变更范围与 diff，确认执行」。点「查看模板全文（核对命令）」可再次全屏核对。</p>
+<p><strong>第 5 步 执行</strong>：仅管理员可点「确认并执行」。提交后本页直接显示结果：执行中显示进度，跑完显示成功/失败台数与失败原因（如「设备账号权限不足（Permission denied）」「N 条命令执行失败：…」）。失败时可点「重新预演一次」改变量重来，或「前往配置下发查看」看逐台日志。</p>
+<p><strong>失败原因怎么看</strong>：设备账号权限不足会明确提示改用 network-admin 角色账号（或配提权密码）；命令语法错会原样带出设备回显里以 <code>%</code> 开头的报错行；SSH 不可达/认证失败在连接阶段就会拦截并给出具体原因。</p>
+<p><strong>变量合并规则</strong>：全局 → 分组 → 设备，三层依次覆盖，设备级优先级最高。</p>
+</div>
+<div id="ch-08-03">
+<h3>7.2 下发列表与详情</h3>
+<p>列表只包含「配置下发」和「回滚」两类记录（类型下拉可再筛），巡检、备份、合规比对的运行记录不会出现——它们各自回归到所属模块。列表列：编号、类型、状态、进度矩阵、成功/失败、放量方式、操作人、创建时间。每 8 秒自动刷新。点击行打开详情抽屉，通过 SSE 实时推送进度（progress/item/done/aborted 事件）。</p>
+<p>详情包含：状态与 KPI、设备执行矩阵（每格显示设备名后 2 位）、设备子项（设备/管理 IP/状态/快照/错误）、配置 Diff、交互日志。点击矩阵格或设备行加载该设备的完整交互日志（<code>seq [方向] 内容</code>）。</p>
+<p><strong>进度回放</strong>：详情顶部点「进度回放」，按交互日志逐条播放命令下发过程（<code>send</code>=下发命令、<code>recv</code>=设备回显、<code>info</code>=连接/状态）。支持播放/暂停、0.5x–4x 速度、拖动进度条跳转、按设备切换。回放基于已落库的行级日志，作业完成后仍可随时回看。</p>
+<p><strong>执行机制</strong>：模板正文通常自带 <code>system-view</code>/<code>quit</code>/<code>save</code>，引擎按模板原样逐条执行，<strong>不再重复包装</strong>；逐条检查命令返回结果，任一条失败（设备返回 <code>Error:</code>、<code>%</code> 报错、<code>Permission denied</code>）即判该设备下发失败并透传具体命令与原因，不会"显示成功但没生效"。模板未显式写 <code>save</code> 时引擎自动保存一次；写了 <code>save</code> 的，H3C 侧自动换成等价的 <code>save force</code>，避免二次确认卡住。</p>
+<p><strong>单台失败</strong>：作业状态落「失败」并写明原因；只有多台作业在灰度首台失败、后续设备未执行时，才显示「已中止：灰度首台失败」。</p>
+<p><strong>删除记录</strong>：列表每行「删除记录」，二次确认后删除该作业及其子项、交互日志、配置快照。<strong>待执行、执行中、已确认的作业不能直接删</strong>（会提示"请先等待完成或中止"），要先「中止作业」再删。删除写审计。</p>
+<p><strong>中止作业</strong>：详情顶部「中止作业」（操作员及以上）。分两种情况：</p>
+<ul>
+<li>作业还没真正连设备（待执行/已预演/已确认）：立即作废，未执行的设备标为「已跳过」，状态置「已中止」。</li>
+<li>作业正在执行：发出中止信号，<strong>当前这台设备执行完就停</strong>，后面未开始的设备不再下发。已下发的配置不会自动撤销，需要撤销请用「一键回滚」。</li>
+</ul>
+<p>中止后可点「续跑未成功设备」把「已跳过/失败」的设备补跑回来，已成功的不重做。</p>
+<p><strong>续跑未成功设备</strong>：作业处于失败/部分成功/已中止时出现，按钮上直接显示待补跑台数。只把失败、中断、已跳过的设备重置为待执行并重新排队，已成功设备保留原结果。适用场景：服务重启导致中断、单台设备网络抖动、灰度中止后补跑。</p>
+<p><strong>危险命令拦截</strong>：模板含 <code>reboot</code>/<code>reset</code>/<code>delete</code>/<code>format</code>/<code>shutdown</code>/<code>factory-default</code>/<code>clear configuration</code> 时，若发起作业时没有勾选「允许执行危险命令」，点「预演」会直接返回 428 并列出命中的命令，<strong>不会进入下一步</strong>。勾选后重新预演才可继续。</p>
+<p><strong>确认有效期</strong>：预演生成的确认令牌 10 分钟内有效、一次性使用。超时需重新预演。预演后 2 小时仍未执行的作业会自动作废（避免一堆"已预演"占着页面）。</p>
+</div>
+<div id="ch-08-04">
+<h3>7.3 一键回滚</h3>
+<p>在作业详情点「一键回滚」，二次确认后提交回滚作业（仅管理员）。回滚本身也走完整作业流程并写审计。</p>
+<p>回滚命令的生成顺序：优先用模板里写的<strong>结构化回滚正文</strong>（按该设备的变量渲染，最准确）；模板没写时才按已下发命令自动生成 <code>undo</code> 反向命令（例如 <code>sysname SW-1</code> → <code>undo sysname</code>，而不是会报错的 <code>undo sysname SW-1</code>）。</p>
+<p><strong>这是"尽力回滚"</strong>：只撤销本作业涉及的命令，不整份覆盖设备配置（整份覆盖会把别人后来加的策略一起抹掉，风险更大）。接口/VLAN 等有依赖关系的配置，建议人工核对后再执行。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-09"><h2>8 巡检中心（Inspect）</h2>
+<div id="ch-09-01">
+<p><strong>定位</strong>：默认打开就是历史巡检记录（可查看、可下载 Excel），<strong>不显示任何设备</strong>；点右上角「开始巡检」才进入「选设备 → 选脚本 → 执行 → 导出」四步向导。</p>
+</div>
+<div id="ch-09-02">
+<h3>8.1 四步流程（点「开始巡检」后）</h3>
+<p><strong>第 1 步 选择设备</strong>：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤，跨筛选保留勾选。空态可点「资源管理」去添加设备。</p>
+<p><strong>第 2 步 选择巡检脚本</strong>：脚本即「命令集 + 判定规则」。可勾选多个脚本，展开查看完整采集命令与判定规则；可用模板一键载入常用脚本组合。</p>
+<p><strong>第 3 步 开始巡检</strong>：并排确认设备与脚本清单，设置并发数（1-30），点「开始巡检」。执行中显示进度条（每 3 秒轮询），完成后自动进入下一步。</p>
+<p><strong>第 4 步 导出数据</strong>：四态 KPI（正常/关注/异常/不可达）+ 完整明细表。每行可点「查看」看该项的<strong>原始回显</strong>（设备真实输出，用于核对判定是否准确）；可「导出 Excel」「下载 ZIP 包」或「查看 HTML 报告」。Excel 含汇总、明细、异常清单三个工作表，异常清单可直接用于派单；ZIP 包内<strong>每台设备一个纯文本</strong>，内容是设备当时的<strong>原始回显</strong>——不含平台添加的标题、序号、判定说明、时间等任何文字，可直接交给厂商的报告生成系统解析，也可按设备归档。</p>
+<p>看完点右下角「<strong>完成，返回巡检记录</strong>」直接回到记录列表（不再有「上一步」），刚跑完的这一批排在最上面，可立刻查看结果或下载 Excel / ZIP。</p>
+</div>
+<div id="ch-09-03">
+<h3>8.2 历史记录（默认视图）</h3>
+<p>进入巡检中心先看到的就是巡检记录列表：批次号、状态、设备数、正常/关注/异常/不可达、创建时间，右上角有「刷新」与「开始巡检」。</p>
+<ul>
+<li>点任意一行 → 载入该批次详情并跳到第 4 步查看结果；</li>
+<li>行内「下载 Excel」→ 直接下载该批数据，不必先切换批次；</li>
+<li>行内「下载 ZIP」→ 一次性取走该批<strong>每台设备一个文本</strong>的压缩包，解压即按设备分文件，文件里就是该设备的原始回显；</li>
+<li>行内「删除」→ 二次确认后删除该批次及其逐项结果、报告文件与会话记录；<strong>正在执行的批次不能删</strong>（会提示等它跑完），删除写审计。</li>
+<li>向导内点「返回巡检记录」回到列表，列表始终是再次进入的默认页。</li>
+</ul>
+<p>也就是说：<strong>设备选择只在点了「开始巡检」之后才出现</strong>，平时打开页面看不到设备表。</p>
+<p>文件命名规则：ZIP/Excel 包名带批次与时间（<code>巡检结果_批次3_20261204-161532.zip</code>、<code>巡检数据_批次3_20261204-161532.xlsx</code>），<strong>包内设备文本统一为「设备名_日期.txt」</strong>，如 <code>sw1_20261204.txt</code>，正文即纯回显；同一台设备同一天有多份时补序号（<code>sw1_20261204_2.txt</code>），不会互相覆盖。</p>
+<p><strong>注意</strong>：仅台账设备（无 SSH 凭证）巡检记为「不可达」。若一批设备<strong>全部不可达</strong>，批次状态记为「失败」而不是「成功」——否则首页会显示"巡检正常"，把真实故障掩盖掉。所选脚本合并为一次 SSH 会话顺序执行。</p>
+</div>
+<div id="ch-09-04">
+<h3>8.3 巡检脚本（已并入模板中心）</h3>
+<p>脚本库不再放在巡检中心，统一到「模板中心 → 巡检脚本」维护（页头「巡检脚本库」按钮可直接跳转过去）。这样配置模板和巡检脚本都是「命令 + 规则」资产，在一个地方找得到。</p>
+<p>第二步选脚本时的勾选、展开预览、按模板快捷载入，行为都不变；字段含义与 7 种判定方式见 6.7。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-10"><h2>9 备份中心（Backup）</h2>
+<div id="ch-10-01">
+<p><strong>定位</strong>：默认打开就是备份记录与全部快照（可查看、可下载），<strong>不显示任何设备</strong>；点右上角「开始备份」才进入「选设备 → 选内容 → 执行 → 查看导出」四步向导。</p>
+</div>
+<div id="ch-10-02">
+<h3>9.1 四步流程（点「开始备份」后）</h3>
+<p><strong>第 1 步 选择设备</strong>：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤。</p>
+<p><strong>第 2 步 选择备份内容</strong>：6 个内置内容项卡片——运行配置（默认）、启动配置、版本信息、接口摘要、路由表、VLAN 配置。可展开查看采集命令，支持「全选内容」「恢复默认」「清空选择」。只采集选中的项。</p>
+<p><strong>第 3 步 开始备份</strong>：核对设备与内容清单，设置并发数（1-30），点「开始备份」。每 1.2 秒轮询作业详情，显示百分比、成功/失败、每设备状态。</p>
+<p><strong>第 4 步 查看与导出</strong>：汇总 KPI + 快照明细。每台设备可「查看」全文、「下载」单份 <code>.txt</code>、「对比」同设备两个快照。顶部「导出 Excel」导出批次 Excel（备份汇总 / 快照明细 / 失败清单三表），「打包下载 ZIP」把整批快照按设备打成一个压缩包。</p>
+<p>看完点右下角「<strong>完成，返回备份记录</strong>」直接回到备份记录列表（不再有「上一步」），本批排在最上面；想马上再做一批可点「再备份一次」。</p>
+</div>
+<div id="ch-10-03">
+<h3>9.2 备份记录（默认视图）</h3>
+<p>进入备份中心先看到记录列表，两个 Tab：</p>
+<ul>
+<li><strong>批次记录</strong>：批次号、状态、操作人、备份内容、设备数、成功/失败、时间。点任一批次载入对应快照并跳到第 4 步；行内「下载 ZIP」整批取走每台设备的配置文件。</li>
+<li><strong>全部快照</strong>：<strong>不依赖当前批次</strong>，列出所有设备的全部历史快照，可「查看」全文、「下载」<code>.txt</code>、「对比」两份快照。刷新页面后数据仍在这里。</li>
+</ul>
+<p>批次记录行内还有「删除」：二次确认后删除该批次及其采集的快照、变更集与会话记录；<strong>正在执行的批次不能删</strong>，删除写审计。只删某一批，不影响其它批次的历史快照。</p>
+<p>右上角可「刷新」或「导出汇总 (Excel)」。向导内点「返回备份记录」回到列表；<strong>设备选择只在点了「开始备份」之后才出现</strong>。</p>
+<p>下载的 <code>.txt</code> 会预先清洗设备回显噪音（重复的命令回显、<code>---- More ----</code> 分页提示、多余空行），可直接作为配置留档；<code>===== 内容项 =====</code> 和 <code>$ 命令</code> 标记保留，便于追溯采集来源。</p>
+<p><strong>注意</strong>：未绑定 SSH 凭证的设备备份记为失败；单份快照与 ZIP 包内文本同名，都是 <code>设备名_日期.txt</code>（如 <code>sw1_20261204.txt</code>，同设备同日多份补 <code>_2</code>），整批打包为 <code>配置备份_批次{号}_{时间}.zip</code>；配置全文超过 Excel 单元格上限（32767 字符）时在表格中截断，完整内容走平台查看或单快照下载。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-11"><h2>10 零配开局（ZTP）</h2>
+<div id="ch-11-01">
+<p><strong>定位</strong>：把「未配置的新设备」自动变成「带基础配置、可 SSH 登录、可被平台纳管的设备」。平台负责<strong>生成配置与应答回连</strong>，现场 DHCP / 文件服务与设备自身负责<strong>执行</strong>。</p>
+</div>
+<div id="ch-11-02">
+<h3>10.1 端到端链路（先看懂这条链）</h3>
+<pre><code>① 平台存模板（模板中心·配置下发分组）
+   ↓  交换机开局基础配置 / 安全设备快速开局（Jinja2 + 变量）
+② 平台存规则（开局规则：序列号前缀/MAC/型号 → 模板 + 变量组 + 优先级）
+   ↓
+③ 平台生成 DHCP 服务端配置（Option 66/67/43），交付给现场 DHCP 服务器部署
+   ↓  设备 DHCP 拿到 IP + 引导地址 + 引导文件名
+④ 设备执行引导脚本（平台生成，放现场文件服务器 / 设备本地）
+   ↓  脚本回连 POST /api/ztp/bootstrap 上报序列号/MAC/型号
+⑤ 平台按优先级匹配规则 → 签发一次性令牌 + config_url
+   ↓
+⑥ 设备 GET config_url → 平台用 Jinja 渲染基础配置 → 设备写入启动配置并重启
+   ↓
+⑦ 【关键】设备此时只是&quot;配好了&quot;，尚未进入平台资产台账
+   ↓  到资源管理新增/导入这台设备，填管理 IP + SSH 账号密码 → 纳管
+⑧ 纳管后即可用配置下发 + 模板中心对一台/一批设备批量下发业务配置
+</code></pre>
+<p><strong>一句话概括</strong>：DHCP 只负责把设备引到平台；配置由平台按规则渲染后经 HTTP 交给设备；<strong>纳管这一步不会自动发生</strong>，必须把设备录入资产管理（手工或 Excel 导入）并绑定 SSH 凭证。</p>
+</div>
+<div id="ch-11-03">
+<h3>10.2 平台在链路里的真实角色（边界说清）</h3>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>谁做</th>
+<th>平台是否代劳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>开局模板 / 变量存储</td>
+<td>平台模板中心</td>
+<td>✅ 是</td>
+</tr>
+<tr>
+<td>开局规则匹配</td>
+<td>平台 ZTP 模块</td>
+<td>✅ 是</td>
+</tr>
+<tr>
+<td>配置渲染、令牌签发</td>
+<td>平台 ZTP 模块</td>
+<td>✅ 是</td>
+</tr>
+<tr>
+<td>生成 DHCP 服务端配置文本</td>
+<td>平台 ZTP 模块</td>
+<td>✅ 只生成文本，不部署</td>
+</tr>
+<tr>
+<td>运行 DHCP 服务器</td>
+<td>现场 DHCP 服务器（ISC / Windows / dnsmasq）</td>
+<td>❌ 否</td>
+</tr>
+<tr>
+<td>存放引导脚本 / 中间文件</td>
+<td>现场 HTTP/TFTP/FTP 服务器</td>
+<td>❌ 否</td>
+</tr>
+<tr>
+<td>设备执行引导、写启动配置、重启</td>
+<td>设备自身</td>
+<td>❌ 否</td>
+</tr>
+<tr>
+<td>把设备加入资产台账（纳管）</td>
+<td>运维人员在资源管理操作</td>
+<td>❌ 否，不自动</td>
+</tr>
+<tr>
+<td>纳管后批量下发业务配置</td>
+<td>平台配置下发</td>
+<td>✅ 是</td>
+</tr>
+</tbody>
+</table>
+<p><strong>平台不主动连接未配置设备</strong>。开局阶段的网络方向是"设备回连平台"，不是"平台连设备"；只有纳管之后的作业/巡检/备份才是平台经 SSH 主动连设备。</p>
+</div>
+<div id="ch-11-04">
+<h3>10.3 分支与协议支持矩阵（重要）</h3>
+<p>这一步决定你的设备能不能用零配开局：</p>
+<table>
+<thead>
+<tr>
+<th>目标设备</th>
+<th>开局方式</th>
+<th>需要的协议/条件</th>
+<th>是否需 NETCONF</th>
+<th>平台支持度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用 CPE / 网关 / 智能网卡（可跑 Python 3）</td>
+<td>平台生成 Python 引导脚本，回连 HTTP 拉取配置</td>
+<td>DHCP + HTTP(S) 可达平台、设备可执行脚本</td>
+<td>❌ 不需要</td>
+<td>✅ 完整自动链路</td>
+</tr>
+<tr>
+<td>华为交换机/路由器（VRP）</td>
+<td>中间文件方式：DHCP Option 66 指向文件服务器、67 为 <code>.ini</code>/<code>.cfg</code>；或手工执行 CLI 片段</td>
+<td>DHCP + TFTP/FTP（或 HTTP 文件服务）</td>
+<td>❌ 不需要</td>
+<td>⚠️ 平台生成 CLI 片段与 DHCP 文本，文件服务与中间文件需现场自备</td>
+</tr>
+<tr>
+<td>H3C 交换机/路由器（Comware）</td>
+<td>同上，Option 43 常需携带引导 URL</td>
+<td>DHCP + TFTP/FTP</td>
+<td>❌ 不需要</td>
+<td>⚠️ 同上，子选项编号按机型手册核对</td>
+</tr>
+<tr>
+<td>其他品牌 / 型号（锐捷、思科等）</td>
+<td>平台驱动不覆盖，CLI 语法不兼容</td>
+<td>需自行编写设备侧脚本与模板</td>
+<td>❌ 不需要</td>
+<td>❌ 不在内置支持范围，需定制</td>
+</tr>
+<tr>
+<td>防火墙 / 安全设备</td>
+<td>用「安全设备快速开局」模板回连拉取</td>
+<td>DHCP + HTTP(S) + 设备支持脚本</td>
+<td>❌ 不需要</td>
+<td>⚠️ 模板与规则通用，设备侧脚本按厂商定制</td>
+</tr>
+</tbody>
+</table>
+<p><strong>协议要点</strong></p>
+<ul>
+<li><strong>NETCONF 不是必须的</strong>：平台设备驱动只有 SSH CLI（asyncssh，默认 22 端口）和 Mock 两种，没有 NETCONF 驱动；开局链路上根本不用 NETCONF。</li>
+<li><strong>开局最低要求</strong>：设备支持 DHCP 获取地址，且能拿到并执行引导脚本/中间文件，能与平台的 HTTP 端口互通。</li>
+<li><strong>纳管最低要求</strong>：设备 SSH 服务开启、账号密码可用、22 端口可达——作业、巡检、备份、配置采集全部走 SSH CLI。</li>
+<li><strong>SNMP / LLDP</strong>：SNMP 只作为"配置命令"下发（snmp-agent），平台不通过 SNMP 采集；拓扑页的 LLDP 邻居是简化模拟，不是真发现。</li>
+</ul>
+</div>
+<div id="ch-11-05">
+<h3>10.4 开局规则</h3>
+<p>「开局规则与回连」Tab 点「新增开局规则」，填写：规则名称、匹配方式（序列号前缀 / MAC 段 / 型号 / 上联端口）、匹配值、套用模板 ID、优先级（升序匹配）、启用状态。平台预置默认规则「接入交换机自动开局」（序列号前缀 <code>210235A</code> → 交换机开局基础配置模板）。规则删改仅管理员可用。</p>
+</div>
+<div id="ch-11-06">
+<h3>10.5 手工回连验证（联调用）</h3>
+<p>在右侧表单填序列号、MAC、型号，点「手工回连验证」：匹配成功返回令牌和 <code>config_url</code>，点「预览拉取的配置」可看到渲染后的完整配置；未匹配提示「转人工开局」。引导记录在「引导记录」Tab 查看（状态：已匹配 / 已拉取配置 / 未匹配 + 来源 IP + 拉取时间）。</p>
+<p>拉取配置时平台合并 global + group 变量，并补默认值：hostname（由序列号/MAC 清洗）、vlan_id=10、ntp_server=10.0.0.1、snmp_community=public、mgmt_ip=客户端 IP。令牌仅记录拉取状态，<strong>不做一次性失效校验</strong>。</p>
+</div>
+<div id="ch-11-07">
+<h3>10.6 DHCP 引导配置</h3>
+<p>「DHCP 引导配置」Tab 填写平台引导地址（Option 43）、服务器地址（Option 66）、网段、掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数，选择格式（ISC / Windows PS / dnsmasq），点「生成配置」预览、「下载」保存后<strong>部署到现场 DHCP 服务器</strong>并重启 DHCP 服务。Windows 脚本需管理员权限运行。</p>
+<p>生成的配置包含：<code>next-server</code>/Option 66（服务器 IP）、Option 67（引导文件名）、Option 43（平台 URL，厂商子选项编号按设备手册核对）、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。</p>
+</div>
+<div id="ch-11-08">
+<h3>10.7 设备侧引导脚本</h3>
+<p>「设备侧引导脚本」Tab 选择目标后点「生成脚本」：</p>
+<ul>
+<li><strong>通用 Python</strong>：回连平台 → 拉取配置 → 写到 <code>/tmp/startup.cfg</code>，仅用标准库；设备需能运行 Python 3，序列号默认读 DMI（交换机通常没有，需要设 <code>ZTP_SERIAL</code> 环境变量或改脚本）。</li>
+<li><strong>华为 CLI / H3C CLI</strong>：给出 DHCP 取其地址、从文件服务器拉取 <code>startup.cfg</code>、设为下次启动配置、重启的命令片段，供现场按机型核对后使用。</li>
+</ul>
+</div>
+<div id="ch-11-09">
+<h3>10.8 纳管与批量下发（别漏了这一步）</h3>
+<ol>
+<li>设备开局完成后，到「资源管理 → 新增设备」或 Excel 批量导入，填入开局后的管理 IP 与 SSH 账号密码（开局模板默认创建 <code>ztpadmin</code>，<strong>生产环境必须改密</strong>）。</li>
+<li>保存后平台自动采集型号/版本/序列号；点「重新采集」可重试。设备状态变为「已纳管」。</li>
+<li>到「配置下发 → 发起下发」按分组/逐台选设备，选模板中心配置模板，配变量 → 预演 → 执行。可对一批设备批量下发业务配置。</li>
+<li>命名提示：开局模板负责基础可达（主机名、管理 VLAN、SSH、NTP、SNMP），业务配置请用单独模板，不要把两类混在一起。</li>
+</ol>
+</div>
+<div id="ch-11-10">
+<h3>10.9 限制清单（上线前必读）</h3>
+<ol>
+<li><strong>不自动纳管</strong>：开局成功 ≠ 平台已纳管，必须手工/Excel 录入资产。</li>
+<li><strong>不主动开局</strong>：平台不连接未配置设备；方向是设备回连平台。</li>
+<li><strong>不托管基础设施</strong>：DHCP 服务器、文件服务器（HTTP/TFTP/FTP）都要现场自行部署与维护。</li>
+<li><strong>品牌范围</strong>：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制脚本与模板。</li>
+<li><strong>安全</strong>：<code>/api/ztp/bootstrap</code> 与令牌拉取端点按免登录设计，上线前必须叠加请求签名、序列号/MAC 白名单、速率限制；联调结束后把监听地址从 <code>0.0.0.0</code> 收回 <code>127.0.0.1</code> 或加防火墙白名单；令牌当前不校验一次性与过期。</li>
+<li><strong>默认口令</strong>：开局模板内的 <code>ztpadmin / Admin@123456</code> 是演示值，生产必须替换为强密码并纳入凭证管理。</li>
+<li><strong>一致性</strong>：Option 43 子选项编号、引导文件名、保存配置命令各厂商/机型差异大，模板与脚本生成后必须按现场设备手册逐项核对。</li>
+</ol>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-12"><h2>11 合规基线（Compliance）</h2>
+<div id="ch-12-01">
+<p><strong>定位</strong>：配置一次采集、多规则判定、差异与整改建议、合规得分。</p>
+</div>
+<div id="ch-12-02">
+<h3>11.1 基线与规则</h3>
+<p>页面分为基线库表、比对批次表、检查规则表。点击基线行加载该基线的规则；「新增规则」填写：检查项名称、判定方式（presence / absence / regex / version_min）、期望文本或表达式、风险等级（高/中/低）、整改命令（可多行）。规则行可「删除」。基线/规则的新增与删除仅管理员可用。</p>
+</div>
+<div id="ch-12-03">
+<h3>11.2 发起比对</h3>
+<p>点「发起比对」，选择合规基线、比对设备（多选）、并发数（1-30），点「提交比对」。异步执行，批次表每 8 秒自动刷新。</p>
+</div>
+<div id="ch-12-04">
+<h3>11.3 查看结果</h3>
+<p>点击批次行加载结果，显示合规得分（≥80 绿、≥60 黄、否则红）、KPI 和结果表（设备/检查项/等级/结论/实测/判定说明/整改建议）。可按「全部 / 仅不合规 / 仅通过」筛选。点「查看 HTML 报告」打开报告。结论分为通过、不合规、不可达。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-13"><h2>12 审计（Audit）</h2>
+<div id="ch-13-01">
+<p><strong>定位</strong>：追溯「谁在什么时候对哪台设备做了什么」，日志保留不少于 6 个月。</p>
+<p><strong>查询</strong>：可按目标/详情关键词、操作人、动作类型筛选，点「查询」或回车触发。动作类型下拉包含 10 种常用动作（login、credential.reveal、template.create/update、job.create/execute/rollback、inspect.run、backup.run、user.create）。</p>
+<p><strong>表格列</strong>：编号、时间、操作人、动作（code）、对象、详情、来源 IP。每页 20 条分页。</p>
+<p><strong>注意</strong>：动作下拉是常用动作子集，实际记录的动作更多（如 credential.test/update、job.dryrun/confirm、template.category.*、template.delete、compliance.run 等），要筛这些可留空动作条件。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-14"><h2>13 系统设置（System）</h2>
+<div id="ch-14-01">
+<p><strong>定位</strong>：用户管理、通知渠道、运行信息。仅管理员可访问。</p>
+</div>
+<div id="ch-14-02">
+<h3>13.1 用户管理</h3>
+<p>表格列：用户名、姓名、角色、最近登录、状态、操作。</p>
+<p><strong>新增用户</strong>：点「新增用户」填写用户名（必填）、姓名、初始密码（留空用默认密码 <code>ChangeMe@123</code>）、角色（观察者 / 操作员 / 管理员）。</p>
+<p><strong>编辑用户</strong>：行内「编辑」可改姓名、角色、重置密码（留空表示不修改）。用户名是登录凭据，创建后不可改。</p>
+<p><strong>停用 / 启用</strong>：行内「停用」后该账号<strong>立即无法登录</strong>，已登录的会话在下一次请求时也会被拒绝（鉴权每次都会校验账号启用状态，不必等 token 过期）。人员离职、账号交接时用它代替删除，保留历史审计记录的归属。</p>
+<p><strong>两条防锁死规则</strong>（后端强制，不是前端提示）：</p>
+<ul>
+<li>不能降级或停用<strong>当前登录的账号</strong>——请让另一位管理员操作；</li>
+<li>系统必须保留<strong>至少一个启用的管理员</strong>。</li>
+</ul>
+<p>没有这两条，管理员一不留神把自己改成观察者，就再也进不了设置页，且没有超级管理员兜底。</p>
+</div>
+<div id="ch-14-03">
+<h3>13.2 通知渠道</h3>
+<p>显示渠道名称、类型、启用/停用状态；管理员可新增渠道。点「测试通知」可预览推送内容与发送目标。</p>
+</div>
+<div id="ch-14-04">
+<h3>13.3 运行信息</h3>
+<p>显示 <code>driver_mode</code>、<code>app_name</code>、<code>version</code> 等 JSON，可直接确认当前驱动是 Mock 还是 SSH CLI。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-15"><h2>14 拓扑（Topo）</h2>
+<div id="ch-15-01">
+<p><strong>定位</strong>：基于 LLDP 邻居自动发现的真实链路拓扑，支持拖动布局、缩放/平移、节点详情与手工补链。</p>
+</div>
+<div id="ch-15-02">
+<h3>14.1 数据来源与链路真实性</h3>
+<ul>
+<li>点「LLDP 采集」：平台对<strong>已绑定 SSH 凭证的纳管设备</strong>逐台登录，执行 <code>display lldp neighbor brief</code>（H3C 还会尝试 <code>display lldp neighbor-information list</code>），解析邻居表并落库。</li>
+<li>采集在<strong>后台执行</strong>：点击后立即返回"已提交 N 台设备"，页面自动轮询图谱（每次 1.5 秒，最多 15 秒）。几十台设备时不必干等，可以先切别的页面，回来点刷新即可看到结果。采集失败的设备会同时把台账里的连接状态写成异常，不会出现"拓扑里连不上、台账却显示在线"。</li>
+<li>解析兼容华为 VRP、H3C Comware 与通用接口命名；采集后按「本设备」覆盖旧 LLDP 链路，自动去重并过滤自环。</li>
+<li>邻居名/管理 IP 自动匹配资产库：匹配到则连线到真实节点，匹配不到则显示为虚线「未匹配资产」虚拟节点，提示需先纳管该设备。</li>
+<li><strong>手工链路</strong>：设备未开 LLDP 或无法采集时，可点「手工添加链路」录入；手工链路不会被采集覆盖。</li>
+<li>未指定设备时「采集」会遍历全部纳管设备；也可在节点详情里点「采集此设备 LLDP」单台采集。</li>
+</ul>
+</div>
+<div id="ch-15-03">
+<h3>14.2 拓扑图操作</h3>
+<ul>
+<li><strong>节点</strong>：显示名称、管理 IP、角色；绿色=在线，灰色=离线/未知。</li>
+<li><strong>拖动</strong>：按住节点拖到任意位置，松开后自动保存坐标（右上角提示「布局保存中」）。</li>
+<li><strong>画布</strong>：鼠标滚轮缩放，空白处按住拖动平移；工具栏提供放大/缩小/适应画布。</li>
+<li><strong>自动布局</strong>：按 核心→汇聚→接入 分层自动排布；「恢复自动布局」清除手工坐标。</li>
+<li><strong>搜索</strong>：顶部输入框按设备名或 IP 过滤节点。</li>
+<li><strong>节点详情</strong>：点击节点打开右侧抽屉，显示设备信息与该设备的全部链路（含方向、端口、来源），可单台采集、删除链路、跳转到台账或下发作业。</li>
+<li><strong>链路菜单</strong>：可清除 LLDP 链路、手工链路或全部链路（不影响设备台账）。</li>
+</ul>
+</div>
+<div id="ch-15-04">
+<h3>14.3 前提条件与限制</h3>
+<ul>
+<li>设备必须已纳管（绑定 SSH 凭证）且在拓扑中可见；未纳管设备只在台账里，不参与采集。</li>
+<li>设备侧 LLDP 需开启（华为 <code>lldp enable</code>、H3C <code>lldp enable</code>）；否则采集返回 0 条邻居。</li>
+<li>链路方向为设备上报的本端端口→邻居端口，仅表示 LLDP 可见的直连关系，不代表物理连线唯一性。</li>
+<li>当前驱动仅覆盖 SSH CLI 与 Mock；Mock 模式下所有设备返回固定邻居回显，用于功能演示。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-16"><h2>15 常见问题</h2>
+<div id="ch-16-01">
+<p><strong>Q：为什么点「模拟回连」提示未匹配规则？</strong>
+A：检查「开局规则与回连」Tab 是否有启用的规则，且序列号前缀与规则的匹配值一致（默认规则匹配 <code>210235A</code> 开头）。</p>
+<p><strong>Q：为什么设备型号/版本是空的？</strong>
+A：这些字段由纳管后 SSH 自动采集。确认设备已填 SSH 凭证且状态为「已纳管」，可点「重新采集」重试。</p>
+<p><strong>Q：导入/新增时填的设备名称不对，能自动改吗？</strong>
+A：能。设备名称只是占位，采集会读取设备真实 <code>sysname</code> 并自动同步。也可点「重新采集」立即同步。</p>
+<p><strong>Q：采集成功，但设备名还是我之前乱填的，对不上？</strong>
+A：按顺序排查三点：① 页面顶部是否有橙色「模拟驱动」提示条——有的话说明当前 <code>DRIVER_MODE=mock</code>，根本没连设备，改成 <code>ssh</code> 后重启；② 点「记录」看原始回显里 <code>sysname</code> 那行到底有没有、值是什么；③ 设备是否使用出厂默认名（<code>H3C</code>/<code>Huawei</code>/<code>switch01</code>）——这类名字不会被用来覆盖台账，否则多台设备会全部同名，建议先在设备上配置 <code>sysname</code>。</p>
+<p><strong>Q：为什么序列号一直采不到？</strong>
+A：序列号不在配置文件里。H3C 需要 <code>display device manuinfo</code>，华为需要 <code>display esn</code>，平台已按厂商自动选择。若仍为空，可能是账号权限不足或设备不支持该命令，可在「采集记录」里看原始回显确认。</p>
+<p><strong>Q：为什么创建作业后不能执行？</strong>
+A：创建和预演是操作员权限，执行和回滚需管理员。请用管理员账号登录后在预演页勾选确认框执行。</p>
+<p><strong>Q：巡检/备份显示「不可达」或失败？</strong>
+A：设备未绑定 SSH 凭证，或 SSH 连通性异常。到资源管理/凭证管理检查凭证，并用「测试 SSH 连接」验证。</p>
+<p><strong>Q：为什么列表里看不到某些模板？</strong>
+A：模板可能被软删除，或当前分组 Tab 不对。用分组下拉/Tab 切换查看，已删除模板不可恢复。</p>
+<p><strong>Q：导出的 Excel 里配置内容被截断？</strong>
+A：Excel 单单元格上限 32767 字符，超长配置在表格里截断并标注，完整内容请在平台内查看或下载单份 <code>.txt</code>。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-17"><h2>附录 A 状态字典</h2>
+<div id="ch-17-01">
+<table>
+<thead>
+<tr>
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pending</td>
+<td>待执行</td>
+</tr>
+<tr>
+<td>dryrun</td>
+<td>已预演</td>
+</tr>
+<tr>
+<td>confirmed</td>
+<td>已确认</td>
+</tr>
+<tr>
+<td>running</td>
+<td>执行中</td>
+</tr>
+<tr>
+<td>backup</td>
+<td>备份中</td>
+</tr>
+<tr>
+<td>success</td>
+<td>成功</td>
+</tr>
+<tr>
+<td>partial</td>
+<td>部分成功</td>
+</tr>
+<tr>
+<td>failed</td>
+<td>失败</td>
+</tr>
+<tr>
+<td>aborted</td>
+<td>已中止</td>
+</tr>
+<tr>
+<td>normal</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>attention</td>
+<td>关注</td>
+</tr>
+<tr>
+<td>abnormal</td>
+<td>异常</td>
+</tr>
+<tr>
+<td>unreachable</td>
+<td>不可达</td>
+</tr>
+<tr>
+<td>online / offline</td>
+<td>在线 / 离线</td>
+</tr>
+<tr>
+<td>unknown</td>
+<td>未知</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="chapter" id="ch-18"><h2>附录 B 核心接口速查</h2>
+<div id="ch-18-01">
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>前缀</th>
+<th>只读</th>
+<th>写入</th>
+<th>高权限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总览</td>
+<td>/api/dashboard</td>
+<td>GET /summary（设备态势+风险待办+作业/巡检/备份概况，一次聚合）</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>资源</td>
+<td>/api/assets</td>
+<td>GET /（支持 keyword/status/role/group_id）、/stats、/groups、/discoveries、/discoveries/{id}</td>
+<td>POST/PUT/DELETE、/import、/rediscover、/test-connection</td>
+<td>—</td>
+</tr>
+<tr>
+<td>资源-采集记录下载</td>
+<td>/api/assets/discoveries</td>
+<td>GET /{id}/export（txt）、/export（csv）</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>凭证</td>
+<td>/api/credentials</td>
+<td>GET /（operator）</td>
+<td>POST /test、POST、PUT</td>
+<td>GET /{id}/reveal</td>
+</tr>
+<tr>
+<td>模板</td>
+<td>/api/templates</td>
+<td>GET /、/categories、/vars</td>
+<td>POST /preview、/parse/*</td>
+<td>POST/PUT/DELETE、分组 CRUD</td>
+</tr>
+<tr>
+<td>作业</td>
+<td>/api/jobs</td>
+<td>GET /、/{id}/stream</td>
+<td>POST、/dryrun</td>
+<td>/confirm、/execute、/rollback、DELETE /{id}</td>
+</tr>
+<tr>
+<td>巡检</td>
+<td>/api/inspect</td>
+<td>GET /items、/runs、/export（Excel）、/runs/{id}/export-zip（ZIP 文本包）</td>
+<td>POST /runs</td>
+<td>POST /items、/templates、DELETE /runs/{id}</td>
+</tr>
+<tr>
+<td>备份</td>
+<td>/api/backup</td>
+<td>GET /items、/jobs、/snapshots、/export（Excel）、/snapshots/{id}/export（txt）、/jobs/{id}/export-zip（ZIP）</td>
+<td>POST /backup</td>
+<td>DELETE /jobs/{id}</td>
+</tr>
+<tr>
+<td>开局</td>
+<td>/api/ztp</td>
+<td>GET /rules、/dhcp/*、/bootstraps</td>
+<td>POST /bootstrap（免登录）</td>
+<td>POST/DELETE /rules</td>
+</tr>
+<tr>
+<td>合规</td>
+<td>/api/compliance</td>
+<td>GET /baselines、/rules、/runs</td>
+<td>POST /runs</td>
+<td>基线/规则增删改</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>/api/audit-logs</td>
+<td>GET</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>系统</td>
+<td>/api/users、/api/notify</td>
+<td>GET /config</td>
+<td>POST /channels</td>
+<td>用户管理</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>本手册由平台代码事实梳理生成，界面文案与按钮名称以实际版本为准。</em></p>
+</div>
+</section>
+      <div class="footer-note">本手册由平台代码事实梳理生成 · Web CHM 离线版 · 界面文案以实际版本为准</div>
+    </article>
+  </main>
+</div>
+<div class="chm-status">
+  <span><i class="dot"></i><span id="statusPos">就绪</span></span>
+  <span id="statusCount"></span>
+  <span class="spacer"></span>
+  <span>Alt+← / Alt+→ 翻页 ｜ Ctrl+F 搜索 ｜ Ctrl+P 打印</span>
+</div>
+<script id="manualData" type="application/json">{"chapters": [{"title": "前言", "blocks": [{"title": "", "id": "ch-01-01", "html": "<p>本手册面向网络设备批量运维场景，覆盖平台的全部功能模块。平台采用「总览 → 资源 → 模板 → 作业 → 巡检 → 合规 → 备份 → 开局 → 拓扑 → 审计 → 系统」的工作链路，所有变更类操作均经过预演、确认、审计三步留痕。<\/p>\n<p><strong>阅读建议<\/strong><\/p>\n<ul>\n<li>初次使用：先读第 1 章「快速开始」和第 2 章「角色与权限」，再按实际工作查阅对应模块。<\/li>\n<li>日常运维：重点看第 7 章配置下发、第 8 章巡检中心、第 9 章备份中心。<\/li>\n<li>管理员：务必读第 2 章权限矩阵、第 12 章审计、第 13 章系统设置。<\/li>\n<\/ul>\n<hr />", "text": "本手册面向网络设备批量运维场景，覆盖平台的全部功能模块。平台采用「总览 → 资源 → 模板 → 作业 → 巡检 → 合规 → 备份 → 开局 → 拓扑 → 审计 → 系统」的工作链路，所有变更类操作均经过预演、确认、审计三步留痕。 阅读建议 初次使用：先读第 1 章「快速开始」和第 2 章「角色与权限」，再按实际工作查阅对应模块。 日常运维：重点看第 7 章配置下发、第 8 章巡检中心、第 9 章备份中心。 管理员：务必读第 2 章权限矩阵、第 12 章审计、第 13 章系统设置。"}], "id": "ch-01"}, {"title": "1 快速开始", "blocks": [{"title": "", "id": "ch-02-01", "html": "", "text": ""}, {"title": "1.1 登录", "id": "ch-02-02", "html": "<ol>\n<li>打开平台地址（默认 <code>http://127.0.0.1:8000<\/code>），未登录时自动跳转到登录页。<\/li>\n<li>输入用户名和密码，点击「登录」。初始管理员账号为 <code>admin / Admin@123456<\/code>。<\/li>\n<li>登录成功后自动跳转到「总览」页，左侧显示当前账号可用的功能菜单。<\/li>\n<\/ol>\n<p>说明：登录令牌保存在浏览器 localStorage（键名 <code>ops_token<\/code>），随请求以 <code>Authorization: Bearer &lt;token&gt;<\/code> 发送；令牌过期或 401 时自动清除并跳回登录页。登录行为会写入审计日志（含来源 IP）。<\/p>", "text": "打开平台地址（默认 http://127.0.0.1:8000 ），未登录时自动跳转到登录页。 输入用户名和密码，点击「登录」。初始管理员账号为 admin / Admin@123456 。 登录成功后自动跳转到「总览」页，左侧显示当前账号可用的功能菜单。 说明：登录令牌保存在浏览器 localStorage（键名 ops_token ），随请求以 Authorization: Bearer <token> 发送；令牌过期或 401 时自动清除并跳回登录页。登录行为会写入审计日志（含来源 IP）。"}, {"title": "1.2 界面布局", "id": "ch-02-03", "html": "<table>\n<thead>\n<tr>\n<th>区域<\/th>\n<th>位置<\/th>\n<th>说明<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>侧边导航<\/td>\n<td>左侧<\/td>\n<td>12 个功能菜单，按 order 排序；点击切换页面<\/td>\n<\/tr>\n<tr>\n<td>顶栏<\/td>\n<td>上方<\/td>\n<td>当前模块名称、账号下拉（角色、帮助中心、退出登录）、主题切换、右上角「帮助」入口<\/td>\n<\/tr>\n<tr>\n<td>内容区<\/td>\n<td>中间<\/td>\n<td>当前页面内容，可滚动<\/td>\n<\/tr>\n<tr>\n<td>状态栏<\/td>\n<td>底部<\/td>\n<td>运行中作业数、驱动模式（Mock 模拟 / SSH CLI）、版本号<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>提示：底部状态栏每 5 秒轮询一次运行中作业数量；驱动模式为 Mock 时设备交互为模拟回显，为 SSH CLI 时连接真实设备。<\/p>", "text": "区域 位置 说明 侧边导航 左侧 12 个功能菜单，按 order 排序；点击切换页面 顶栏 上方 当前模块名称、账号下拉（角色、帮助中心、退出登录）、主题切换、右上角「帮助」入口 内容区 中间 当前页面内容，可滚动 状态栏 底部 运行中作业数、驱动模式（Mock 模拟 / SSH CLI）、版本号 提示：底部状态栏每 5 秒轮询一次运行中作业数量；驱动模式为 Mock 时设备交互为模拟回显，为 SSH CLI 时连接真实设备。"}, {"title": "1.2.1 帮助中心（右上角「帮助」）", "id": "ch-02-04", "html": "<p>顶栏最右侧的「帮助」按钮打开<strong>帮助中心<\/strong>：全屏内嵌 Web CHM 版操作手册，无需离开当前页即可查阅。<\/p>\n<ul>\n<li><strong>Web CHM 手册<\/strong>：单文件网页版帮助，左侧目录树（章/节两级）+ 搜索 + 上/下篇 + 主题切换 + 打印，双击离线文件也能用。<\/li>\n<li>弹窗头部可「下载 Web 版」「下载 PDF」「下载 CHM」或「新窗口打开」；手册配色自动跟随平台当前主题。<\/li>\n<li>账号下拉里的「帮助中心（独立页）」进入 <code>#/help<\/code>，是可收藏、可分享的独立手册页。<\/li>\n<li>四种交付物也可通过接口获取：<code>GET /api/help/manifest<\/code>（清单）、<code>GET /api/help/download/{key}<\/code>（key 取 <code>webchm<\/code> / <code>pdf<\/code> / <code>chm<\/code> / <code>markdown<\/code>）。<\/li>\n<\/ul>", "text": "顶栏最右侧的「帮助」按钮打开 帮助中心 ：全屏内嵌 Web CHM 版操作手册，无需离开当前页即可查阅。 Web CHM 手册 ：单文件网页版帮助，左侧目录树（章/节两级）+ 搜索 + 上/下篇 + 主题切换 + 打印，双击离线文件也能用。 弹窗头部可「下载 Web 版」「下载 PDF」「下载 CHM」或「新窗口打开」；手册配色自动跟随平台当前主题。 账号下拉里的「帮助中心（独立页）」进入 #/help ，是可收藏、可分享的独立手册页。 四种交付物也可通过接口获取： GET /api/help/manifest （清单）、 GET /api/help/download/{key} （key 取 webchm / pdf / chm / markdown ）。"}, {"title": "1.3 典型工作流", "id": "ch-02-05", "html": "<pre><code>设备管理（录入/导入）\n   ↓\n凭证管理（绑定 SSH 账号）\n   ↓\n模板中心（准备命令模板）\n   ↓\n配置下发（选模板 → 选设备 → 配变量 → 预演 → 确认 → 执行 → 回滚）\n   ↓\n巡检中心 / 备份中心 / 合规基线（日常检查与留档）\n   ↓\n审计（追溯所有操作）\n<\/code><\/pre>\n<hr />", "text": "设备管理（录入/导入） ↓ 凭证管理（绑定 SSH 账号） ↓ 模板中心（准备命令模板） ↓ 配置下发（选模板 → 选设备 → 配变量 → 预演 → 确认 → 执行 → 回滚） ↓ 巡检中心 / 备份中心 / 合规基线（日常检查与留档） ↓ 审计（追溯所有操作）"}], "id": "ch-02"}, {"title": "2 角色与权限", "blocks": [{"title": "", "id": "ch-03-01", "html": "", "text": ""}, {"title": "2.1 三种角色", "id": "ch-03-02", "html": "<table>\n<thead>\n<tr>\n<th>角色<\/th>\n<th>级别<\/th>\n<th>典型能力<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>观察者 observer<\/td>\n<td>0<\/td>\n<td>全站只读：查看设备、模板、作业、巡检、备份、审计等<\/td>\n<\/tr>\n<tr>\n<td>操作员 operator<\/td>\n<td>1<\/td>\n<td>在只读基础上，可录入设备、创建作业、预演、发起巡检/备份/合规比对<\/td>\n<\/tr>\n<tr>\n<td>管理员 admin<\/td>\n<td>2<\/td>\n<td>全部权限，含执行变更、回滚、凭证明文、模板与分组管理、用户管理<\/td>\n<\/tr>\n<\/tbody>\n<\/table>", "text": "角色 级别 典型能力 观察者 observer 0 全站只读：查看设备、模板、作业、巡检、备份、审计等 操作员 operator 1 在只读基础上，可录入设备、创建作业、预演、发起巡检/备份/合规比对 管理员 admin 2 全部权限，含执行变更、回滚、凭证明文、模板与分组管理、用户管理"}, {"title": "2.2 权限分工的关键点", "id": "ch-03-03", "html": "<ul>\n<li><strong>创建权与执行权分离<\/strong>：操作员可以创建下发作业并生成预演，但「确认并执行」「一键回滚」「中止作业」中的高危动作仅管理员可用。这是平台最重要的安全设计。<\/li>\n<li><strong>凭证明文<\/strong>：查看凭证密码仅管理员可用，且必须二次确认，操作会写审计。<\/li>\n<li><strong>菜单按角色过滤<\/strong>：左侧菜单读取能力注册表的 <code>min_role<\/code>，观察者看不到「系统设置」「凭证管理」，不会点进去撞 403；低权限用户直接访问 URL 仍会被后端拦截。<\/li>\n<li><strong>执行按钮前端也拦一道<\/strong>：下发向导的「确认并执行」对非管理员置灰并提示\"当前为观察者/操作员，只能预演，执行需管理员\"，减少\"点了才知道不行\"的挫败感。后端接口仍是最终防线。<\/li>\n<\/ul>", "text": "创建权与执行权分离 ：操作员可以创建下发作业并生成预演，但「确认并执行」「一键回滚」「中止作业」中的高危动作仅管理员可用。这是平台最重要的安全设计。 凭证明文 ：查看凭证密码仅管理员可用，且必须二次确认，操作会写审计。 菜单按角色过滤 ：左侧菜单读取能力注册表的 min_role ，观察者看不到「系统设置」「凭证管理」，不会点进去撞 403；低权限用户直接访问 URL 仍会被后端拦截。 执行按钮前端也拦一道 ：下发向导的「确认并执行」对非管理员置灰并提示\"当前为观察者/操作员，只能预演，执行需管理员\"，减少\"点了才知道不行\"的挫败感。后端接口仍是最终防线。"}, {"title": "2.3 权限矩阵速查", "id": "ch-03-04", "html": "<table>\n<thead>\n<tr>\n<th>操作<\/th>\n<th>observer<\/th>\n<th>operator<\/th>\n<th>admin<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>查看设备/模板/作业/巡检/备份/审计<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>新增/编辑/删除设备、设备分组<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>查看凭证列表、试连<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>查看凭证明文<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>模板预览、Excel 解析<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>模板增删改、分组管理、变量管理<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>创建作业、生成预演<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>中止作业、续跑未成功设备<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>确认执行、执行、回滚<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>发起巡检、备份、合规比对<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>新增巡检项/模板、合规基线/规则<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>开局规则增删改<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<tr>\n<td>用户管理（新增/改角色/停用/重置密码）、通知渠道配置<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<td>✓<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />", "text": "操作 observer operator admin 查看设备/模板/作业/巡检/备份/审计 ✓ ✓ ✓ 新增/编辑/删除设备、设备分组 — ✓ ✓ 查看凭证列表、试连 — ✓ ✓ 查看凭证明文 — — ✓ 模板预览、Excel 解析 — ✓ ✓ 模板增删改、分组管理、变量管理 — — ✓ 创建作业、生成预演 — ✓ ✓ 中止作业、续跑未成功设备 — ✓ ✓ 确认执行、执行、回滚 — — ✓ 发起巡检、备份、合规比对 — ✓ ✓ 新增巡检项/模板、合规基线/规则 — — ✓ 开局规则增删改 — — ✓ 用户管理（新增/改角色/停用/重置密码）、通知渠道配置 — — ✓"}], "id": "ch-03"}, {"title": "3 总览（Dashboard）", "blocks": [{"title": "", "id": "ch-04-01", "html": "<p><strong>定位<\/strong>：设备态势、风险待办与今日作业的一屏看板。数据由 <code>/api/dashboard/summary<\/code> 一次聚合返回，点「刷新」重新加载。<\/p>\n<p><strong>主要分区<\/strong><\/p>\n<ul>\n<li>5 个 KPI 卡片：设备总数（厂商构成）、在线率（在线/已检测）、待处理异常（连接失败 + 采集异常）、备份覆盖（已备份/未备份）、运行中作业（今日作业数与失败数）。<\/li>\n<li>设备健康：一条四段堆叠条（在线 / 采集异常 / 连接失败 / 未检测）+ 图例数字，下面按角色列出设备分布条形图。<\/li>\n<li>待办事项：连接失败与采集异常设备名单、未做过配置备份、未配置登录凭证、维保 90 天内到期、最近一次巡检异常项，按风险排序，点击直达对应页面。<\/li>\n<li>最近作业表：<code># / 类型 / 状态 / 成功/设备数 / 操作人 / 创建时间<\/code>。<\/li>\n<li>备份与巡检：最近一次备份时间与设备、近 7 天快照数、最近巡检四态统计（正常/关注/异常/不可达）。<\/li>\n<li>快速入口：批量下发、批量巡检、配置备份、拓扑。<\/li>\n<\/ul>\n<p><strong>操作<\/strong><\/p>\n<ul>\n<li>点击 KPI 卡片或健康图例跳转：设备总数/在线率/待处理 → 资源管理（自动带上对应状态筛选）；备份覆盖 → 备份中心；运行中作业 → 配置下发。<\/li>\n<li>点击「纳管设备」进入资源管理；点击最近作业行进入配置下发。<\/li>\n<\/ul>\n<hr />", "text": "定位 ：设备态势、风险待办与今日作业的一屏看板。数据由 /api/dashboard/summary 一次聚合返回，点「刷新」重新加载。 主要分区 5 个 KPI 卡片：设备总数（厂商构成）、在线率（在线/已检测）、待处理异常（连接失败 + 采集异常）、备份覆盖（已备份/未备份）、运行中作业（今日作业数与失败数）。 设备健康：一条四段堆叠条（在线 / 采集异常 / 连接失败 / 未检测）+ 图例数字，下面按角色列出设备分布条形图。 待办事项：连接失败与采集异常设备名单、未做过配置备份、未配置登录凭证、维保 90 天内到期、最近一次巡检异常项，按风险排序，点击直达对应页面。 最近作业表： # / 类型 / 状态 / 成功/设备数 / 操作人 / 创建时间 。 备份与巡检：最近一次备份时间与设备、近 7 天快照数、最近巡检四态统计（正常/关注/异常/不可达）。 快速入口：批量下发、批量巡检、配置备份、拓扑。 操作 点击 KPI 卡片或健康图例跳转：设备总数/在线率/待处理 → 资源管理（自动带上对应状态筛选）；备份覆盖 → 备份中心；运行中作业 → 配置下发。 点击「纳管设备」进入资源管理；点击最近作业行进入配置下发。"}], "id": "ch-04"}, {"title": "4 资源管理（Assets）", "blocks": [{"title": "", "id": "ch-05-01", "html": "<p><strong>定位<\/strong>：设备与分组的唯一台账，支持单台录入与 Excel 批量纳管。<\/p>", "text": "定位 ：设备与分组的唯一台账，支持单台录入与 Excel 批量纳管。"}, {"title": "4.1 设备台账", "id": "ch-05-02", "html": "<p>页面顶部是可收起的「快速上手」三步引导，下面是 4 个 KPI（设备总数、在线设备、待处理异常、配置备份覆盖）、查询工具栏和设备表格。<\/p>\n<p><strong>列表列<\/strong>：设备名（下方带角色与资产编号）、管理 IP、厂商、型号/版本、序列号、配置备份、连接状态、操作。<\/p>\n<ul>\n<li>工具栏支持「设备名 / 管理 IP / 序列号 / 资产编号」关键字查询、「全部状态」筛选（在线 / 待处理 / 连接失败 / 采集异常 / 未检测）、分组筛选，点击圆形按钮刷新。<\/li>\n<li>KPI「在线设备」「待处理异常」可直接点击，等于按对应状态筛选列表，再点一次取消。<\/li>\n<li>「配置备份」列显示该设备最近一次快照时间与大小，没有快照显示「未备份」，可据此判断谁还缺配置备份。<\/li>\n<li>双击表格行进入编辑；行操作：「编辑」「测试连接」「重新采集」「记录」「删除」（软删除，二次确认）。<\/li>\n<li>工具栏「导出台账」按<strong>当前筛选条件<\/strong>导出 CSV（设备名 / 管理 IP / 厂商 / 型号 / 版本 / 序列号 / 资产编号 / 维保到期 / 角色 / 业务系统 / 责任人 / 分组 / 标签 / 连接状态 / 最近检测时间 / 失败原因 / 是否纳管 / 登录账号 / 最近备份时间 / 备份大小共 20 列），带 BOM 可直接用 Excel 打开，适合做维保到期梳理和交接清单。<\/li>\n<\/ul>\n<blockquote>\n<p>平台按「不到现场」的远程运维场景设计，台账只保留远程可用的信息。原「机房 / 机柜 / U 位」属于现场盘点字段，已从界面与导入模板移除（库中老数据保留不删），需要物理位置请记在「备注」。<\/p>\n<\/blockquote>", "text": "页面顶部是可收起的「快速上手」三步引导，下面是 4 个 KPI（设备总数、在线设备、待处理异常、配置备份覆盖）、查询工具栏和设备表格。 列表列 ：设备名（下方带角色与资产编号）、管理 IP、厂商、型号/版本、序列号、配置备份、连接状态、操作。 工具栏支持「设备名 / 管理 IP / 序列号 / 资产编号」关键字查询、「全部状态」筛选（在线 / 待处理 / 连接失败 / 采集异常 / 未检测）、分组筛选，点击圆形按钮刷新。 KPI「在线设备」「待处理异常」可直接点击，等于按对应状态筛选列表，再点一次取消。 「配置备份」列显示该设备最近一次快照时间与大小，没有快照显示「未备份」，可据此判断谁还缺配置备份。 双击表格行进入编辑；行操作：「编辑」「测试连接」「重新采集」「记录」「删除」（软删除，二次确认）。 工具栏「导出台账」按 当前筛选条件 导出 CSV（设备名 / 管理 IP / 厂商 / 型号 / 版本 / 序列号 / 资产编号 / 维保到期 / 角色 / 业务系统 / 责任人 / 分组 / 标签 / 连接状态 / 最近检测时间 / 失败原因 / 是否纳管 / 登录账号 / 最近备份时间 / 备份大小共 20 列），带 BOM 可直接用 Excel 打开，适合做维保到期梳理和交接清单。 平台按「不到现场」的远程运维场景设计，台账只保留远程可用的信息。原「机房 / 机柜 / U 位」属于现场盘点字段，已从界面与导入模板移除（库中老数据保留不删），需要物理位置请记在「备注」。"}, {"title": "4.2 新增/编辑设备", "id": "ch-05-03", "html": "<p>点击「新增设备」打开居中弹窗，表单分区如下：<\/p>\n<table>\n<thead>\n<tr>\n<th>分区<\/th>\n<th>字段<\/th>\n<th>说明<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>基础信息<\/td>\n<td>设备名称、管理 IP、厂商、角色<\/td>\n<td>名称和 IP 必填；厂商/角色支持选择或自定义输入<\/td>\n<\/tr>\n<tr>\n<td>设备信息<\/td>\n<td>型号、版本、序列号<\/td>\n<td>新增时无需填写；纳管后 SSH 自动采集，编辑时只读展示<\/td>\n<\/tr>\n<tr>\n<td>资产信息<\/td>\n<td>资产编号、维保到期、带外管理地址<\/td>\n<td>选填；用于资产对账与维保提醒，带外地址填 iBMC/iLO<\/td>\n<\/tr>\n<tr>\n<td>业务与标签<\/td>\n<td>业务系统、分组、标签<\/td>\n<td>分组多选；标签可回车创建<\/td>\n<\/tr>\n<tr>\n<td>SSH 登录<\/td>\n<td>使用已有凭证 / 直接填写账号密码<\/td>\n<td>二选一；可点「测试 SSH 连接」验证<\/td>\n<\/tr>\n<tr>\n<td>备注<\/td>\n<td>备注<\/td>\n<td>选填，物理位置等补充信息可记在这里<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>重要<\/strong>：设备名称、型号、版本、序列号由纳管后 SSH 自动采集，无需认真填写。\n- <strong>设备名称<\/strong>：新增/导入时填的名称只是占位，<strong>采集成功后会自动同步为设备真实 <code>sysname<\/code><\/strong>。因此请保证管理 IP 与 SSH 凭证准确。名称旁不挂任何角标，界面保持干净；采集是否真的连上了设备，看顶部橙色「模拟驱动」提示条与「记录」里的原始回显。\n- <strong>出厂默认名不覆盖<\/strong>：设备若从未配置 <code>sysname<\/code>（显示为 <code>H3C<\/code>、<code>Huawei<\/code>、<code>switch01<\/code> 这类出厂默认名），平台<strong>不会<\/strong>用它覆盖你填写的名称——否则多台设备会全部同名，比乱填更难分辨。此时只同步型号/版本/序列号，并提示「建议先在设备上配置 sysname」。\n- <strong>厂商自动纠正<\/strong>：台账里的厂商是人工填的，采集时会按设备回显（<code>H3C Comware<\/code> / <code>Huawei VRP<\/code>）自动纠正，避免填错厂商导致命令集与解析全错。\n- <strong>型号/版本/序列号<\/strong>：由设备自动采集，无需手工填写。H3C 的序列号取自 <code>display device manuinfo<\/code>，华为取自 <code>display esn<\/code>。\n- <strong>模拟驱动（DRIVER_MODE=mock）不写台账<\/strong>：模拟模式下采集只更新在线状态，<strong>不会<\/strong>把平台编造的名称/型号写进台账。页面顶部会显示橙色提示条，采集完成时也会弹窗说明「未连接真实设备」。要采集真实信息，请在 <code>.env<\/code> 中设置 <code>DRIVER_MODE=ssh<\/code> 后重启服务。\n- 填了 SSH 账号密码会自动生成凭证并加密入库，创建后后台自动采集。管理 IP 支持 IPv4/IPv6 格式。<\/p>", "text": "点击「新增设备」打开居中弹窗，表单分区如下： 分区 字段 说明 基础信息 设备名称、管理 IP、厂商、角色 名称和 IP 必填；厂商/角色支持选择或自定义输入 设备信息 型号、版本、序列号 新增时无需填写；纳管后 SSH 自动采集，编辑时只读展示 资产信息 资产编号、维保到期、带外管理地址 选填；用于资产对账与维保提醒，带外地址填 iBMC/iLO 业务与标签 业务系统、分组、标签 分组多选；标签可回车创建 SSH 登录 使用已有凭证 / 直接填写账号密码 二选一；可点「测试 SSH 连接」验证 备注 备注 选填，物理位置等补充信息可记在这里 重要 ：设备名称、型号、版本、序列号由纳管后 SSH 自动采集，无需认真填写。 - 设备名称 ：新增/导入时填的名称只是占位， 采集成功后会自动同步为设备真实 sysname 。因此请保证管理 IP 与 SSH 凭证准确。名称旁不挂任何角标，界面保持干净；采集是否真的连上了设备，看顶部橙色「模拟驱动」提示条与「记录」里的原始回显。 - 出厂默认名不覆盖 ：设备若从未配置 sysname （显示为 H3C 、 Huawei 、 switch01 这类出厂默认名），平台 不会 用它覆盖你填写的名称——否则多台设备会全部同名，比乱填更难分辨。此时只同步型号/版本/序列号，并提示「建议先在设备上配置 sysname」。 - 厂商自动纠正 ：台账里的厂商是人工填的，采集时会按设备回显（ H3C Comware / Huawei VRP ）自动纠正，避免填错厂商导致命令集与解析全错。 - 型号/版本/序列号 ：由设备自动采集，无需手工填写。H3C 的序列号取自 display device manuinfo ，华为取自 display esn 。 - 模拟驱动（DRIVER_MODE=mock）不写台账 ：模拟模式下采集只更新在线状态， 不会 把平台编造的名称/型号写进台账。页面顶部会显示橙色提示条，采集完成时也会弹窗说明「未连接真实设备」。要采集真实信息，请在 .env 中设置 DRIVER_MODE=ssh 后重启服务。 - 填了 SSH 账号密码会自动生成凭证并加密入库，创建后后台自动采集。管理 IP 支持 IPv4/IPv6 格式。"}, {"title": "4.3 Excel 批量导入", "id": "ch-05-04", "html": "<ol>\n<li>点击「下载导入模板」获取 Excel 空白模板。<\/li>\n<li>点击「批量导入」打开三步向导：选择文件 → 解析预览 → 确认导入。<\/li>\n<li>上传 <code>.xlsx/.xls<\/code> 后点「下一步：解析预览」，系统只预览不写库；也可折叠面板「没有 Excel？直接粘贴表格数据」用 Tab 分隔粘贴。<\/li>\n<li>预览列：设备名、管理 IP、厂商、角色、登录账号、登录密码、导入结果（「可纳管」或「仅建台账」）。<\/li>\n<li>点击「确认导入 N 台」，结果页显示成功导入、重复跳过、错误行。<\/li>\n<\/ol>\n<p><strong>导入模板字段（共 7 列）<\/strong>：设备名称（唯一标识）、管理 IP（全局唯一）、登录账号、登录密码、SSH 端口（默认 22）、厂商（huawei/h3c/华为/H3C/自定义）、角色（core/agg/access/security/自定义）。<\/p>\n<p><strong>注意<\/strong>：未填账号密码的行「仅建台账」，不会被纳管；重复的管理 IP 或序列号会跳过，不覆盖已有数据。<\/p>", "text": "点击「下载导入模板」获取 Excel 空白模板。 点击「批量导入」打开三步向导：选择文件 → 解析预览 → 确认导入。 上传 .xlsx/.xls 后点「下一步：解析预览」，系统只预览不写库；也可折叠面板「没有 Excel？直接粘贴表格数据」用 Tab 分隔粘贴。 预览列：设备名、管理 IP、厂商、角色、登录账号、登录密码、导入结果（「可纳管」或「仅建台账」）。 点击「确认导入 N 台」，结果页显示成功导入、重复跳过、错误行。 导入模板字段（共 7 列） ：设备名称（唯一标识）、管理 IP（全局唯一）、登录账号、登录密码、SSH 端口（默认 22）、厂商（huawei/h3c/华为/H3C/自定义）、角色（core/agg/access/security/自定义）。 注意 ：未填账号密码的行「仅建台账」，不会被纳管；重复的管理 IP 或序列号会跳过，不覆盖已有数据。"}, {"title": "4.4 重新采集", "id": "ch-05-05", "html": "<p>对已纳管设备点击「重新采集」，系统重新 SSH 连接设备，依次执行：<\/p>\n<table>\n<thead>\n<tr>\n<th>采集项<\/th>\n<th>命令<\/th>\n<th>说明<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>厂商 / 型号 / 版本<\/td>\n<td><code>display version<\/code><\/td>\n<td>同时用回显识别真实厂商并纠正台账<\/td>\n<\/tr>\n<tr>\n<td>设备名<\/td>\n<td><code>display current-configuration \\| include sysname<\/code><\/td>\n<td>配置里没有 sysname 时，退回登录提示符（如 <code>&lt;sw1&gt;<\/code>）兜底<\/td>\n<\/tr>\n<tr>\n<td>序列号<\/td>\n<td>H3C <code>display device manuinfo<\/code> / 华为 <code>display esn<\/code><\/td>\n<td>序列号不在配置文件里，必须单独取<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>采集成功后名称不会被加任何标记；若名称发生变化，会提示「设备名已从「旧名」同步为「新名」」。失败时状态列写回「不可达 / 采集异常」及具体原因，鼠标悬停即可看到。<\/p>\n<p><strong>排查\"设备名对不上\"<\/strong>：先看页面顶部有没有橙色「模拟驱动」提示条——如果有，说明当前根本没连设备，采集结果是平台模拟的；再点「记录」看原始回显里 <code>sysname<\/code> 那行到底是什么；仍对不上就看是不是出厂默认名（见上）。<\/p>", "text": "对已纳管设备点击「重新采集」，系统重新 SSH 连接设备，依次执行： 采集项 命令 说明 厂商 / 型号 / 版本 display version 同时用回显识别真实厂商并纠正台账 设备名 display current-configuration \\| include sysname 配置里没有 sysname 时，退回登录提示符（如 <sw1> ）兜底 序列号 H3C display device manuinfo / 华为 display esn 序列号不在配置文件里，必须单独取 采集成功后名称不会被加任何标记；若名称发生变化，会提示「设备名已从「旧名」同步为「新名」」。失败时状态列写回「不可达 / 采集异常」及具体原因，鼠标悬停即可看到。 排查\"设备名对不上\" ：先看页面顶部有没有橙色「模拟驱动」提示条——如果有，说明当前根本没连设备，采集结果是平台模拟的；再点「记录」看原始回显里 sysname 那行到底是什么；仍对不上就看是不是出厂默认名（见上）。"}, {"title": "4.5 采集记录（数据在哪看、怎么下载）", "id": "ch-05-06", "html": "<p>每次采集（手动「重新采集」、批量导入后的自动采集、以及「测试连接」）都会留一条记录，包含<strong>原始回显全文<\/strong>和<strong>解析结果<\/strong>，不会因为下一次采集而覆盖。<\/p>\n<ul>\n<li>入口一：页面右上角「采集记录」按钮，打开全部设备的采集记录。<\/li>\n<li>入口二：设备行操作里的「记录」，只看这一台设备的记录。<\/li>\n<\/ul>\n<p>记录列表列：采集时间、设备、管理 IP、结果（采集成功/解析异常/连接失败）、采集到的信息、耗时、触发方式、回显字符数。<\/p>\n<table>\n<thead>\n<tr>\n<th>想做什么<\/th>\n<th>怎么做<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>平台内看原始回显<\/td>\n<td>点行内「查看」，右侧抽屉展示完整回显（含每条命令与设备输出）<\/td>\n<\/tr>\n<tr>\n<td>下载单条记录<\/td>\n<td>点行内「下载」，得到 <code>discovery_{管理IP}_{记录号}.txt<\/code>，含采集时间/设备/IP/解析结果抬头 + 原始回显<\/td>\n<\/tr>\n<tr>\n<td>批量导出汇总<\/td>\n<td>抽屉右上「导出全部 (CSV)」，用 Excel 打开，含设备名、型号、版本、序列号、耗时、失败原因<\/td>\n<\/tr>\n<tr>\n<td>复制回显<\/td>\n<td>详情页「复制全文」，粘贴到工单或文档<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>说明<\/strong>：这里看到的是设备原始输出（未加工）；台账里的设备名/型号/版本是解析后的最新值。两者对不上时，以采集记录里的原始回显为准排查。<\/p>", "text": "每次采集（手动「重新采集」、批量导入后的自动采集、以及「测试连接」）都会留一条记录，包含 原始回显全文 和 解析结果 ，不会因为下一次采集而覆盖。 入口一：页面右上角「采集记录」按钮，打开全部设备的采集记录。 入口二：设备行操作里的「记录」，只看这一台设备的记录。 记录列表列：采集时间、设备、管理 IP、结果（采集成功/解析异常/连接失败）、采集到的信息、耗时、触发方式、回显字符数。 想做什么 怎么做 平台内看原始回显 点行内「查看」，右侧抽屉展示完整回显（含每条命令与设备输出） 下载单条记录 点行内「下载」，得到 discovery_{管理IP}_{记录号}.txt ，含采集时间/设备/IP/解析结果抬头 + 原始回显 批量导出汇总 抽屉右上「导出全部 (CSV)」，用 Excel 打开，含设备名、型号、版本、序列号、耗时、失败原因 复制回显 详情页「复制全文」，粘贴到工单或文档 说明 ：这里看到的是设备原始输出（未加工）；台账里的设备名/型号/版本是解析后的最新值。两者对不上时，以采集记录里的原始回显为准排查。"}, {"title": "4.6 设备分组", "id": "ch-05-07", "html": "<p>通过接口 <code>POST /api/assets/groups<\/code> 创建分组，设备编辑时在多选框中归属。下发向导第二步可按分组批量选择设备。<\/p>\n<hr />", "text": "通过接口 POST /api/assets/groups 创建分组，设备编辑时在多选框中归属。下发向导第二步可按分组批量选择设备。"}], "id": "ch-05"}, {"title": "5 凭证管理（Credentials）", "blocks": [{"title": "", "id": "ch-06-01", "html": "<p><strong>定位<\/strong>：SSH 口令加密入库，明文查看需二次确认并写审计。<\/p>", "text": "定位 ：SSH 口令加密入库，明文查看需二次确认并写审计。"}, {"title": "5.1 凭证列表", "id": "ch-06-02", "html": "<p>表格列：凭证名称、用户名、口令（掩码）、特权密码（已设置/无）、SSH 端口、协议优先（CLI/NETCONF）、超时、重试、操作。<\/p>", "text": "表格列：凭证名称、用户名、口令（掩码）、特权密码（已设置/无）、SSH 端口、协议优先（CLI/NETCONF）、超时、重试、操作。"}, {"title": "5.2 新增/编辑凭证", "id": "ch-06-03", "html": "<p>点击「新增凭证」打开抽屉，填写：凭证名称、用户名、密码、特权密码（enable）、SSH 端口、协议优先级、超时（秒）、重试次数、备注。编辑时密码留空表示不修改。<\/p>", "text": "点击「新增凭证」打开抽屉，填写：凭证名称、用户名、密码、特权密码（enable）、SSH 端口、协议优先级、超时（秒）、重试次数、备注。编辑时密码留空表示不修改。"}, {"title": "5.3 查看明文与试连", "id": "ch-06-04", "html": "<ul>\n<li>「查看」：二次确认后显示用户名和密码，操作写审计 <code>credential.reveal<\/code>（仅管理员）。<\/li>\n<li>「试连」：填目标设备管理 IP 和厂商，点「开始试连」，系统执行 <code>display version<\/code> 并显示回显（截断 600 字符）。<\/li>\n<\/ul>\n<p><strong>注意<\/strong>：试连始终使用真实 SSH 驱动，不受「Mock 模拟 / SSH CLI」开关影响；试连结果（成功或失败）写审计。<\/p>\n<hr />", "text": "「查看」：二次确认后显示用户名和密码，操作写审计 credential.reveal （仅管理员）。 「试连」：填目标设备管理 IP 和厂商，点「开始试连」，系统执行 display version 并显示回显（截断 600 字符）。 注意 ：试连始终使用真实 SSH 驱动，不受「Mock 模拟 / SSH CLI」开关影响；试连结果（成功或失败）写审计。"}], "id": "ch-06"}, {"title": "6 模板中心（Templates）", "blocks": [{"title": "", "id": "ch-07-01", "html": "<p><strong>定位<\/strong>：平台上所有「可复用的命令 + 规则」资产都在这里，分两块：<\/p>\n<ul>\n<li><strong>配置模板<\/strong>：SNMP / SSH / 配置下发 / 导入模板，Jinja2 + JSON Schema，可下载可上传；<\/li>\n<li><strong>巡检脚本<\/strong>：一组采集命令 + 一条判定规则，供巡检中心第二步勾选。<\/li>\n<\/ul>\n<p>页头右上角的「配置模板 / 巡检脚本」切换这两块，互不干扰。<\/p>", "text": "定位 ：平台上所有「可复用的命令 + 规则」资产都在这里，分两块： 配置模板 ：SNMP / SSH / 配置下发 / 导入模板，Jinja2 + JSON Schema，可下载可上传； 巡检脚本 ：一组采集命令 + 一条判定规则，供巡检中心第二步勾选。 页头右上角的「配置模板 / 巡检脚本」切换这两块，互不干扰。"}, {"title": "6.1 模板分组", "id": "ch-07-02", "html": "<p>顶部「管理分组」按钮打开分组管理弹窗，可新建、重命名、删除分组。删除分组时必须选择组内模板的转移目标，不会丢模板。内置分组（配置下发、SNMP、SSH 远程登录、导入模板）可重命名但不可删除。模板列表操作列的「移动」下拉可把模板移到任意分组。<\/p>", "text": "顶部「管理分组」按钮打开分组管理弹窗，可新建、重命名、删除分组。删除分组时必须选择组内模板的转移目标，不会丢模板。内置分组（配置下发、SNMP、SSH 远程登录、导入模板）可重命名但不可删除。模板列表操作列的「移动」下拉可把模板移到任意分组。"}, {"title": "6.2 模板列表与详情", "id": "ch-07-03", "html": "<p>按分组 Tab 切换，模板行操作：编辑、下载（JSON 文件）、删除、移动。点击模板查看详情：变量字段、命令正文、回滚命令、渲染预览。<\/p>\n<p><strong>演示模板<\/strong>：「接口描述批量标注（华为）」和「设备批量导入模板（Excel 列定义）」两个模板用于展示变量和 Schema 写法，显示橙色「演示 · 保留」标签，不可删除；其余模板（含预置模板）均可自由删除，删除后不自动恢复，历史作业仍可查看。<\/p>", "text": "按分组 Tab 切换，模板行操作：编辑、下载（JSON 文件）、删除、移动。点击模板查看详情：变量字段、命令正文、回滚命令、渲染预览。 演示模板 ：「接口描述批量标注（华为）」和「设备批量导入模板（Excel 列定义）」两个模板用于展示变量和 Schema 写法，显示橙色「演示 · 保留」标签，不可删除；其余模板（含预置模板）均可自由删除，删除后不自动恢复，历史作业仍可查看。"}, {"title": "6.3 新建/编辑模板", "id": "ch-07-04", "html": "<p>抽屉内填写：模板名称、分类、适用厂商、角色、描述，以及三部分核心内容：<\/p>\n<ul>\n<li><strong>变量字段表<\/strong>：变量名（须匹配 <code>^[A-Za-z_][A-Za-z0-9_]*$<\/code> 且不可重复）、显示名、类型（string/integer/number/boolean）、必填、默认值、选项或正则。可点「从命令正文识别变量」自动提取 <code>{{ 变量名 }}<\/code>。<\/li>\n<li><strong>JSON Schema 文本框<\/strong>：与字段表双向同步。<\/li>\n<li><strong>命令正文<\/strong>：Jinja2 语法，支持 <code>{{ 变量 }}<\/code> 与 <code>{{ 变量 | default('值') }}<\/code>。<\/li>\n<li><strong>回滚命令正文<\/strong>：结构化回滚命令，用于生成一键回滚。<\/li>\n<\/ul>\n<p>保存时若内容变更，版本号自动 +1，历史作业记录原版本号。<\/p>", "text": "抽屉内填写：模板名称、分类、适用厂商、角色、描述，以及三部分核心内容： 变量字段表 ：变量名（须匹配 ^[A-Za-z_][A-Za-z0-9_]*$ 且不可重复）、显示名、类型（string/integer/number/boolean）、必填、默认值、选项或正则。可点「从命令正文识别变量」自动提取 {{ 变量名 }} 。 JSON Schema 文本框 ：与字段表双向同步。 命令正文 ：Jinja2 语法，支持 {{ 变量 }} 与 {{ 变量 | default('值') }} 。 回滚命令正文 ：结构化回滚命令，用于生成一键回滚。 保存时若内容变更，版本号自动 +1，历史作业记录原版本号。"}, {"title": "6.4 渲染预览", "id": "ch-07-05", "html": "<p>在详情区点「渲染预览」，填写变量值后提交，系统按 Schema 校验并渲染出最终命令，用于下发前核对。<\/p>", "text": "在详情区点「渲染预览」，填写变量值后提交，系统按 Schema 校验并渲染出最终命令，用于下发前核对。"}, {"title": "6.5 Excel 清单解析", "id": "ch-07-06", "html": "<p>「导入模板」分类下提供三个下载：设备批量导入模板、SNMP 批量配置清单、SSH 批量配置清单。选择 Excel 文件后点「解析设备导入表」或「解析配置清单」，仅预览不写库。<\/p>", "text": "「导入模板」分类下提供三个下载：设备批量导入模板、SNMP 批量配置清单、SSH 批量配置清单。选择 Excel 文件后点「解析设备导入表」或「解析配置清单」，仅预览不写库。"}, {"title": "6.6 内置快速开局模板", "id": "ch-07-07", "html": "<p>平台预置两份快速开局模板，可在「配置下发」分组中直接使用：<\/p>\n<table>\n<thead>\n<tr>\n<th>模板<\/th>\n<th>适用<\/th>\n<th>变量<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>接入交换机快速开局（华为）<\/td>\n<td>接入层交换机<\/td>\n<td>hostname、vlan_id、ntp_server、snmp_community<\/td>\n<\/tr>\n<tr>\n<td>安全设备快速开局（华为）<\/td>\n<td>防火墙/安全设备<\/td>\n<td>hostname、mgmt_ip、gateway、dns_server、ntp_server、log_host<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>两份模板的所有可选变量均带 Jinja 默认值，既可用于下发作业，也可用于开局回连渲染，无需补全变量即可生成完整配置。<\/p>", "text": "平台预置两份快速开局模板，可在「配置下发」分组中直接使用： 模板 适用 变量 接入交换机快速开局（华为） 接入层交换机 hostname、vlan_id、ntp_server、snmp_community 安全设备快速开局（华为） 防火墙/安全设备 hostname、mgmt_ip、gateway、dns_server、ntp_server、log_host 两份模板的所有可选变量均带 Jinja 默认值，既可用于下发作业，也可用于开局回连渲染，无需补全变量即可生成完整配置。"}, {"title": "6.7 巡检脚本库", "id": "ch-07-08", "html": "<p>页头切到「巡检脚本」，这里管理巡检中心第二步能勾选的全部脚本。每个脚本 = <strong>一组采集命令 + 一条判定规则<\/strong>，内置 7 条开箱可用，也可自建。<\/p>\n<p>列表中「内置」标记的脚本等同于模板中心里的演示模板：<strong>可改命令、可改规则，但不能改名、不能删除<\/strong>（改名会导致重启后种子重复插入，删除也会在重启后复活）。自建脚本可自由增删改，删除时会自动从所有引用它的巡检组合模板中移除。<\/p>\n<p>字段说明：<\/p>\n<table>\n<thead>\n<tr>\n<th>字段<\/th>\n<th>说明<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>名称<\/td>\n<td>脚本显示名，建议写清检查项（如\"CPU 与内存利用率\"）<\/td>\n<\/tr>\n<tr>\n<td>分类<\/td>\n<td>健康状态 / 接口链路 / 合规检查，用于筛选和报告归类<\/td>\n<\/tr>\n<tr>\n<td>适用厂商<\/td>\n<td><code>huawei<\/code> / <code>h3c<\/code> / <code>any<\/code>，决定采集命令是否做等价替换<\/td>\n<\/tr>\n<tr>\n<td>采集命令<\/td>\n<td>一行一条，会在同一次 SSH 会话内顺序执行<\/td>\n<\/tr>\n<tr>\n<td>判定方式<\/td>\n<td>见下表，决定\"采集结果怎么算异常\"<\/td>\n<\/tr>\n<tr>\n<td>关注/异常阈值<\/td>\n<td>仅阈值类判定使用<\/td>\n<\/tr>\n<tr>\n<td>期望内容/正则<\/td>\n<td>必须包含、禁止包含、正则类判定使用<\/td>\n<\/tr>\n<tr>\n<td>说明<\/td>\n<td>展示在巡检详情，写清判定依据便于交接<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>判定方式（这是最容易配错的地方）：<\/p>\n<table>\n<thead>\n<tr>\n<th>方式<\/th>\n<th>适用场景<\/th>\n<th>判定逻辑<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>仅采集<\/td>\n<td>只留证不判定<\/td>\n<td>永远正常<\/td>\n<\/tr>\n<tr>\n<td>阈值<\/td>\n<td>CPU/内存/温度等百分比<\/td>\n<td>取回显里<strong>最大值<\/strong>（最坏值）对比 warn/critical，配了 pattern 则精确提取该项<\/td>\n<\/tr>\n<tr>\n<td>必须包含<\/td>\n<td>检查某配置是否存在<\/td>\n<td>回显含 <code>期望内容<\/code> 为正常，否则异常<\/td>\n<\/tr>\n<tr>\n<td>禁止包含<\/td>\n<td>检查违规配置<\/td>\n<td>回显含 <code>期望内容<\/code> 为异常<\/td>\n<\/tr>\n<tr>\n<td>接口 down<\/td>\n<td><code>display interface brief<\/code><\/td>\n<td>存在 down 端口为异常<\/td>\n<\/tr>\n<tr>\n<td>正则<\/td>\n<td>复杂格式匹配<\/td>\n<td>回显匹配 <code>正则<\/code> 为正常<\/td>\n<\/tr>\n<tr>\n<td>数值阈值<\/td>\n<td>CRC 错包、丢包数等计数<\/td>\n<td>按 <code>正则<\/code> 提取数字后与阈值比较<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>展开任意一行可看完整采集命令与判定规则，改完规则下一次巡检立即生效，不用重启服务。<\/p>\n<hr />", "text": "页头切到「巡检脚本」，这里管理巡检中心第二步能勾选的全部脚本。每个脚本 = 一组采集命令 + 一条判定规则 ，内置 7 条开箱可用，也可自建。 列表中「内置」标记的脚本等同于模板中心里的演示模板： 可改命令、可改规则，但不能改名、不能删除 （改名会导致重启后种子重复插入，删除也会在重启后复活）。自建脚本可自由增删改，删除时会自动从所有引用它的巡检组合模板中移除。 字段说明： 字段 说明 名称 脚本显示名，建议写清检查项（如\"CPU 与内存利用率\"） 分类 健康状态 / 接口链路 / 合规检查，用于筛选和报告归类 适用厂商 huawei / h3c / any ，决定采集命令是否做等价替换 采集命令 一行一条，会在同一次 SSH 会话内顺序执行 判定方式 见下表，决定\"采集结果怎么算异常\" 关注/异常阈值 仅阈值类判定使用 期望内容/正则 必须包含、禁止包含、正则类判定使用 说明 展示在巡检详情，写清判定依据便于交接 判定方式（这是最容易配错的地方）： 方式 适用场景 判定逻辑 仅采集 只留证不判定 永远正常 阈值 CPU/内存/温度等百分比 取回显里 最大值 （最坏值）对比 warn/critical，配了 pattern 则精确提取该项 必须包含 检查某配置是否存在 回显含 期望内容 为正常，否则异常 禁止包含 检查违规配置 回显含 期望内容 为异常 接口 down display interface brief 存在 down 端口为异常 正则 复杂格式匹配 回显匹配 正则 为正常 数值阈值 CRC 错包、丢包数等计数 按 正则 提取数字后与阈值比较 展开任意一行可看完整采集命令与判定规则，改完规则下一次巡检立即生效，不用重启服务。"}], "id": "ch-07"}, {"title": "7 配置下发（Deploy）", "blocks": [{"title": "", "id": "ch-08-01", "html": "<p><strong>定位<\/strong>：批量下发配置的执行中心。默认打开就是下发记录列表（含每台设备的进度矩阵），<strong>不显示设备选择<\/strong>；点「发起下发」才进入「选模板 → 选目标 → 配变量 → 预演 → 执行」向导。列表<strong>只列配置下发与回滚<\/strong>；巡检批次在「巡检中心」、备份批次在「备份中心」各自的记录列表里看，不在这里混排。<\/p>", "text": "定位 ：批量下发配置的执行中心。默认打开就是下发记录列表（含每台设备的进度矩阵）， 不显示设备选择 ；点「发起下发」才进入「选模板 → 选目标 → 配变量 → 预演 → 执行」向导。列表 只列配置下发与回滚 ；巡检批次在「巡检中心」、备份批次在「备份中心」各自的记录列表里看，不在这里混排。"}, {"title": "7.1 发起下发（五步向导）", "id": "ch-08-02", "html": "<p>从配置下发点「发起下发」进入向导：<\/p>\n<p><strong>第 1 步 选模板<\/strong>：可用模板名称/说明/厂商/角色搜索，按分组筛选。点击模板行弹出全屏预览（命令正文逐行带行号、回滚命令、变量定义表），底部「取消选择」或「使用此模板」；表格操作列「全文查看」可随时重开。<\/p>\n<p><strong>第 2 步 选目标<\/strong>：可按分组多选设备，也可搜索后逐台勾选。超过危险阈值（默认 20 台）时系统会提示需要管理员确认。<\/p>\n<p><strong>第 3 步 配变量<\/strong>：按模板 Schema 填写变量（必填项带 <code>*<\/code>），设置并发数（1-30）、放量方式（灰度：1 台 → 10% → 全量；或全量一次下发）、危险命令选项。<\/p>\n<p><strong>第 4 步 预演确认<\/strong>：点「生成预演」，显示影响设备数、命令总数、危险命令、模板版本，以及逐台命令预览（前 20 台）。逐台命令框可<strong>点击放大到全屏查看<\/strong>（也可点「放大查看」），逐行展示渲染后的命令与 Diff，底部「取消」或「返回预演」，方便执行前逐条核对。务必核对后勾选「我已核对变更范围与 diff，确认执行」。点「查看模板全文（核对命令）」可再次全屏核对。<\/p>\n<p><strong>第 5 步 执行<\/strong>：仅管理员可点「确认并执行」。提交后本页直接显示结果：执行中显示进度，跑完显示成功/失败台数与失败原因（如「设备账号权限不足（Permission denied）」「N 条命令执行失败：…」）。失败时可点「重新预演一次」改变量重来，或「前往配置下发查看」看逐台日志。<\/p>\n<p><strong>失败原因怎么看<\/strong>：设备账号权限不足会明确提示改用 network-admin 角色账号（或配提权密码）；命令语法错会原样带出设备回显里以 <code>%<\/code> 开头的报错行；SSH 不可达/认证失败在连接阶段就会拦截并给出具体原因。<\/p>\n<p><strong>变量合并规则<\/strong>：全局 → 分组 → 设备，三层依次覆盖，设备级优先级最高。<\/p>", "text": "从配置下发点「发起下发」进入向导： 第 1 步 选模板 ：可用模板名称/说明/厂商/角色搜索，按分组筛选。点击模板行弹出全屏预览（命令正文逐行带行号、回滚命令、变量定义表），底部「取消选择」或「使用此模板」；表格操作列「全文查看」可随时重开。 第 2 步 选目标 ：可按分组多选设备，也可搜索后逐台勾选。超过危险阈值（默认 20 台）时系统会提示需要管理员确认。 第 3 步 配变量 ：按模板 Schema 填写变量（必填项带 * ），设置并发数（1-30）、放量方式（灰度：1 台 → 10% → 全量；或全量一次下发）、危险命令选项。 第 4 步 预演确认 ：点「生成预演」，显示影响设备数、命令总数、危险命令、模板版本，以及逐台命令预览（前 20 台）。逐台命令框可 点击放大到全屏查看 （也可点「放大查看」），逐行展示渲染后的命令与 Diff，底部「取消」或「返回预演」，方便执行前逐条核对。务必核对后勾选「我已核对变更范围与 diff，确认执行」。点「查看模板全文（核对命令）」可再次全屏核对。 第 5 步 执行 ：仅管理员可点「确认并执行」。提交后本页直接显示结果：执行中显示进度，跑完显示成功/失败台数与失败原因（如「设备账号权限不足（Permission denied）」「N 条命令执行失败：…」）。失败时可点「重新预演一次」改变量重来，或「前往配置下发查看」看逐台日志。 失败原因怎么看 ：设备账号权限不足会明确提示改用 network-admin 角色账号（或配提权密码）；命令语法错会原样带出设备回显里以 % 开头的报错行；SSH 不可达/认证失败在连接阶段就会拦截并给出具体原因。 变量合并规则 ：全局 → 分组 → 设备，三层依次覆盖，设备级优先级最高。"}, {"title": "7.2 下发列表与详情", "id": "ch-08-03", "html": "<p>列表只包含「配置下发」和「回滚」两类记录（类型下拉可再筛），巡检、备份、合规比对的运行记录不会出现——它们各自回归到所属模块。列表列：编号、类型、状态、进度矩阵、成功/失败、放量方式、操作人、创建时间。每 8 秒自动刷新。点击行打开详情抽屉，通过 SSE 实时推送进度（progress/item/done/aborted 事件）。<\/p>\n<p>详情包含：状态与 KPI、设备执行矩阵（每格显示设备名后 2 位）、设备子项（设备/管理 IP/状态/快照/错误）、配置 Diff、交互日志。点击矩阵格或设备行加载该设备的完整交互日志（<code>seq [方向] 内容<\/code>）。<\/p>\n<p><strong>进度回放<\/strong>：详情顶部点「进度回放」，按交互日志逐条播放命令下发过程（<code>send<\/code>=下发命令、<code>recv<\/code>=设备回显、<code>info<\/code>=连接/状态）。支持播放/暂停、0.5x–4x 速度、拖动进度条跳转、按设备切换。回放基于已落库的行级日志，作业完成后仍可随时回看。<\/p>\n<p><strong>执行机制<\/strong>：模板正文通常自带 <code>system-view<\/code>/<code>quit<\/code>/<code>save<\/code>，引擎按模板原样逐条执行，<strong>不再重复包装<\/strong>；逐条检查命令返回结果，任一条失败（设备返回 <code>Error:<\/code>、<code>%<\/code> 报错、<code>Permission denied<\/code>）即判该设备下发失败并透传具体命令与原因，不会\"显示成功但没生效\"。模板未显式写 <code>save<\/code> 时引擎自动保存一次；写了 <code>save<\/code> 的，H3C 侧自动换成等价的 <code>save force<\/code>，避免二次确认卡住。<\/p>\n<p><strong>单台失败<\/strong>：作业状态落「失败」并写明原因；只有多台作业在灰度首台失败、后续设备未执行时，才显示「已中止：灰度首台失败」。<\/p>\n<p><strong>删除记录<\/strong>：列表每行「删除记录」，二次确认后删除该作业及其子项、交互日志、配置快照。<strong>待执行、执行中、已确认的作业不能直接删<\/strong>（会提示\"请先等待完成或中止\"），要先「中止作业」再删。删除写审计。<\/p>\n<p><strong>中止作业<\/strong>：详情顶部「中止作业」（操作员及以上）。分两种情况：<\/p>\n<ul>\n<li>作业还没真正连设备（待执行/已预演/已确认）：立即作废，未执行的设备标为「已跳过」，状态置「已中止」。<\/li>\n<li>作业正在执行：发出中止信号，<strong>当前这台设备执行完就停<\/strong>，后面未开始的设备不再下发。已下发的配置不会自动撤销，需要撤销请用「一键回滚」。<\/li>\n<\/ul>\n<p>中止后可点「续跑未成功设备」把「已跳过/失败」的设备补跑回来，已成功的不重做。<\/p>\n<p><strong>续跑未成功设备<\/strong>：作业处于失败/部分成功/已中止时出现，按钮上直接显示待补跑台数。只把失败、中断、已跳过的设备重置为待执行并重新排队，已成功设备保留原结果。适用场景：服务重启导致中断、单台设备网络抖动、灰度中止后补跑。<\/p>\n<p><strong>危险命令拦截<\/strong>：模板含 <code>reboot<\/code>/<code>reset<\/code>/<code>delete<\/code>/<code>format<\/code>/<code>shutdown<\/code>/<code>factory-default<\/code>/<code>clear configuration<\/code> 时，若发起作业时没有勾选「允许执行危险命令」，点「预演」会直接返回 428 并列出命中的命令，<strong>不会进入下一步<\/strong>。勾选后重新预演才可继续。<\/p>\n<p><strong>确认有效期<\/strong>：预演生成的确认令牌 10 分钟内有效、一次性使用。超时需重新预演。预演后 2 小时仍未执行的作业会自动作废（避免一堆\"已预演\"占着页面）。<\/p>", "text": "列表只包含「配置下发」和「回滚」两类记录（类型下拉可再筛），巡检、备份、合规比对的运行记录不会出现——它们各自回归到所属模块。列表列：编号、类型、状态、进度矩阵、成功/失败、放量方式、操作人、创建时间。每 8 秒自动刷新。点击行打开详情抽屉，通过 SSE 实时推送进度（progress/item/done/aborted 事件）。 详情包含：状态与 KPI、设备执行矩阵（每格显示设备名后 2 位）、设备子项（设备/管理 IP/状态/快照/错误）、配置 Diff、交互日志。点击矩阵格或设备行加载该设备的完整交互日志（ seq [方向] 内容 ）。 进度回放 ：详情顶部点「进度回放」，按交互日志逐条播放命令下发过程（ send =下发命令、 recv =设备回显、 info =连接/状态）。支持播放/暂停、0.5x–4x 速度、拖动进度条跳转、按设备切换。回放基于已落库的行级日志，作业完成后仍可随时回看。 执行机制 ：模板正文通常自带 system-view / quit / save ，引擎按模板原样逐条执行， 不再重复包装 ；逐条检查命令返回结果，任一条失败（设备返回 Error: 、 % 报错、 Permission denied ）即判该设备下发失败并透传具体命令与原因，不会\"显示成功但没生效\"。模板未显式写 save 时引擎自动保存一次；写了 save 的，H3C 侧自动换成等价的 save force ，避免二次确认卡住。 单台失败 ：作业状态落「失败」并写明原因；只有多台作业在灰度首台失败、后续设备未执行时，才显示「已中止：灰度首台失败」。 删除记录 ：列表每行「删除记录」，二次确认后删除该作业及其子项、交互日志、配置快照。 待执行、执行中、已确认的作业不能直接删 （会提示\"请先等待完成或中止\"），要先「中止作业」再删。删除写审计。 中止作业 ：详情顶部「中止作业」（操作员及以上）。分两种情况： 作业还没真正连设备（待执行/已预演/已确认）：立即作废，未执行的设备标为「已跳过」，状态置「已中止」。 作业正在执行：发出中止信号， 当前这台设备执行完就停 ，后面未开始的设备不再下发。已下发的配置不会自动撤销，需要撤销请用「一键回滚」。 中止后可点「续跑未成功设备」把「已跳过/失败」的设备补跑回来，已成功的不重做。 续跑未成功设备 ：作业处于失败/部分成功/已中止时出现，按钮上直接显示待补跑台数。只把失败、中断、已跳过的设备重置为待执行并重新排队，已成功设备保留原结果。适用场景：服务重启导致中断、单台设备网络抖动、灰度中止后补跑。 危险命令拦截 ：模板含 reboot / reset / delete / format / shutdown / factory-default / clear configuration 时，若发起作业时没有勾选「允许执行危险命令」，点「预演」会直接返回 428 并列出命中的命令， 不会进入下一步 。勾选后重新预演才可继续。 确认有效期 ：预演生成的确认令牌 10 分钟内有效、一次性使用。超时需重新预演。预演后 2 小时仍未执行的作业会自动作废（避免一堆\"已预演\"占着页面）。"}, {"title": "7.3 一键回滚", "id": "ch-08-04", "html": "<p>在作业详情点「一键回滚」，二次确认后提交回滚作业（仅管理员）。回滚本身也走完整作业流程并写审计。<\/p>\n<p>回滚命令的生成顺序：优先用模板里写的<strong>结构化回滚正文<\/strong>（按该设备的变量渲染，最准确）；模板没写时才按已下发命令自动生成 <code>undo<\/code> 反向命令（例如 <code>sysname SW-1<\/code> → <code>undo sysname<\/code>，而不是会报错的 <code>undo sysname SW-1<\/code>）。<\/p>\n<p><strong>这是\"尽力回滚\"<\/strong>：只撤销本作业涉及的命令，不整份覆盖设备配置（整份覆盖会把别人后来加的策略一起抹掉，风险更大）。接口/VLAN 等有依赖关系的配置，建议人工核对后再执行。<\/p>\n<hr />", "text": "在作业详情点「一键回滚」，二次确认后提交回滚作业（仅管理员）。回滚本身也走完整作业流程并写审计。 回滚命令的生成顺序：优先用模板里写的 结构化回滚正文 （按该设备的变量渲染，最准确）；模板没写时才按已下发命令自动生成 undo 反向命令（例如 sysname SW-1 → undo sysname ，而不是会报错的 undo sysname SW-1 ）。 这是\"尽力回滚\" ：只撤销本作业涉及的命令，不整份覆盖设备配置（整份覆盖会把别人后来加的策略一起抹掉，风险更大）。接口/VLAN 等有依赖关系的配置，建议人工核对后再执行。"}], "id": "ch-08"}, {"title": "8 巡检中心（Inspect）", "blocks": [{"title": "", "id": "ch-09-01", "html": "<p><strong>定位<\/strong>：默认打开就是历史巡检记录（可查看、可下载 Excel），<strong>不显示任何设备<\/strong>；点右上角「开始巡检」才进入「选设备 → 选脚本 → 执行 → 导出」四步向导。<\/p>", "text": "定位 ：默认打开就是历史巡检记录（可查看、可下载 Excel）， 不显示任何设备 ；点右上角「开始巡检」才进入「选设备 → 选脚本 → 执行 → 导出」四步向导。"}, {"title": "8.1 四步流程（点「开始巡检」后）", "id": "ch-09-02", "html": "<p><strong>第 1 步 选择设备<\/strong>：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤，跨筛选保留勾选。空态可点「资源管理」去添加设备。<\/p>\n<p><strong>第 2 步 选择巡检脚本<\/strong>：脚本即「命令集 + 判定规则」。可勾选多个脚本，展开查看完整采集命令与判定规则；可用模板一键载入常用脚本组合。<\/p>\n<p><strong>第 3 步 开始巡检<\/strong>：并排确认设备与脚本清单，设置并发数（1-30），点「开始巡检」。执行中显示进度条（每 3 秒轮询），完成后自动进入下一步。<\/p>\n<p><strong>第 4 步 导出数据<\/strong>：四态 KPI（正常/关注/异常/不可达）+ 完整明细表。每行可点「查看」看该项的<strong>原始回显<\/strong>（设备真实输出，用于核对判定是否准确）；可「导出 Excel」「下载 ZIP 包」或「查看 HTML 报告」。Excel 含汇总、明细、异常清单三个工作表，异常清单可直接用于派单；ZIP 包内<strong>每台设备一个纯文本<\/strong>，内容是设备当时的<strong>原始回显<\/strong>——不含平台添加的标题、序号、判定说明、时间等任何文字，可直接交给厂商的报告生成系统解析，也可按设备归档。<\/p>\n<p>看完点右下角「<strong>完成，返回巡检记录<\/strong>」直接回到记录列表（不再有「上一步」），刚跑完的这一批排在最上面，可立刻查看结果或下载 Excel / ZIP。<\/p>", "text": "第 1 步 选择设备 ：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤，跨筛选保留勾选。空态可点「资源管理」去添加设备。 第 2 步 选择巡检脚本 ：脚本即「命令集 + 判定规则」。可勾选多个脚本，展开查看完整采集命令与判定规则；可用模板一键载入常用脚本组合。 第 3 步 开始巡检 ：并排确认设备与脚本清单，设置并发数（1-30），点「开始巡检」。执行中显示进度条（每 3 秒轮询），完成后自动进入下一步。 第 4 步 导出数据 ：四态 KPI（正常/关注/异常/不可达）+ 完整明细表。每行可点「查看」看该项的 原始回显 （设备真实输出，用于核对判定是否准确）；可「导出 Excel」「下载 ZIP 包」或「查看 HTML 报告」。Excel 含汇总、明细、异常清单三个工作表，异常清单可直接用于派单；ZIP 包内 每台设备一个纯文本 ，内容是设备当时的 原始回显 ——不含平台添加的标题、序号、判定说明、时间等任何文字，可直接交给厂商的报告生成系统解析，也可按设备归档。 看完点右下角「 完成，返回巡检记录 」直接回到记录列表（不再有「上一步」），刚跑完的这一批排在最上面，可立刻查看结果或下载 Excel / ZIP。"}, {"title": "8.2 历史记录（默认视图）", "id": "ch-09-03", "html": "<p>进入巡检中心先看到的就是巡检记录列表：批次号、状态、设备数、正常/关注/异常/不可达、创建时间，右上角有「刷新」与「开始巡检」。<\/p>\n<ul>\n<li>点任意一行 → 载入该批次详情并跳到第 4 步查看结果；<\/li>\n<li>行内「下载 Excel」→ 直接下载该批数据，不必先切换批次；<\/li>\n<li>行内「下载 ZIP」→ 一次性取走该批<strong>每台设备一个文本<\/strong>的压缩包，解压即按设备分文件，文件里就是该设备的原始回显；<\/li>\n<li>行内「删除」→ 二次确认后删除该批次及其逐项结果、报告文件与会话记录；<strong>正在执行的批次不能删<\/strong>（会提示等它跑完），删除写审计。<\/li>\n<li>向导内点「返回巡检记录」回到列表，列表始终是再次进入的默认页。<\/li>\n<\/ul>\n<p>也就是说：<strong>设备选择只在点了「开始巡检」之后才出现<\/strong>，平时打开页面看不到设备表。<\/p>\n<p>文件命名规则：ZIP/Excel 包名带批次与时间（<code>巡检结果_批次3_20261204-161532.zip<\/code>、<code>巡检数据_批次3_20261204-161532.xlsx<\/code>），<strong>包内设备文本统一为「设备名_日期.txt」<\/strong>，如 <code>sw1_20261204.txt<\/code>，正文即纯回显；同一台设备同一天有多份时补序号（<code>sw1_20261204_2.txt<\/code>），不会互相覆盖。<\/p>\n<p><strong>注意<\/strong>：仅台账设备（无 SSH 凭证）巡检记为「不可达」。若一批设备<strong>全部不可达<\/strong>，批次状态记为「失败」而不是「成功」——否则首页会显示\"巡检正常\"，把真实故障掩盖掉。所选脚本合并为一次 SSH 会话顺序执行。<\/p>", "text": "进入巡检中心先看到的就是巡检记录列表：批次号、状态、设备数、正常/关注/异常/不可达、创建时间，右上角有「刷新」与「开始巡检」。 点任意一行 → 载入该批次详情并跳到第 4 步查看结果； 行内「下载 Excel」→ 直接下载该批数据，不必先切换批次； 行内「下载 ZIP」→ 一次性取走该批 每台设备一个文本 的压缩包，解压即按设备分文件，文件里就是该设备的原始回显； 行内「删除」→ 二次确认后删除该批次及其逐项结果、报告文件与会话记录； 正在执行的批次不能删 （会提示等它跑完），删除写审计。 向导内点「返回巡检记录」回到列表，列表始终是再次进入的默认页。 也就是说： 设备选择只在点了「开始巡检」之后才出现 ，平时打开页面看不到设备表。 文件命名规则：ZIP/Excel 包名带批次与时间（ 巡检结果_批次3_20261204-161532.zip 、 巡检数据_批次3_20261204-161532.xlsx ）， 包内设备文本统一为「设备名_日期.txt」 ，如 sw1_20261204.txt ，正文即纯回显；同一台设备同一天有多份时补序号（ sw1_20261204_2.txt ），不会互相覆盖。 注意 ：仅台账设备（无 SSH 凭证）巡检记为「不可达」。若一批设备 全部不可达 ，批次状态记为「失败」而不是「成功」——否则首页会显示\"巡检正常\"，把真实故障掩盖掉。所选脚本合并为一次 SSH 会话顺序执行。"}, {"title": "8.3 巡检脚本（已并入模板中心）", "id": "ch-09-04", "html": "<p>脚本库不再放在巡检中心，统一到「模板中心 → 巡检脚本」维护（页头「巡检脚本库」按钮可直接跳转过去）。这样配置模板和巡检脚本都是「命令 + 规则」资产，在一个地方找得到。<\/p>\n<p>第二步选脚本时的勾选、展开预览、按模板快捷载入，行为都不变；字段含义与 7 种判定方式见 6.7。<\/p>\n<hr />", "text": "脚本库不再放在巡检中心，统一到「模板中心 → 巡检脚本」维护（页头「巡检脚本库」按钮可直接跳转过去）。这样配置模板和巡检脚本都是「命令 + 规则」资产，在一个地方找得到。 第二步选脚本时的勾选、展开预览、按模板快捷载入，行为都不变；字段含义与 7 种判定方式见 6.7。"}], "id": "ch-09"}, {"title": "9 备份中心（Backup）", "blocks": [{"title": "", "id": "ch-10-01", "html": "<p><strong>定位<\/strong>：默认打开就是备份记录与全部快照（可查看、可下载），<strong>不显示任何设备<\/strong>；点右上角「开始备份」才进入「选设备 → 选内容 → 执行 → 查看导出」四步向导。<\/p>", "text": "定位 ：默认打开就是备份记录与全部快照（可查看、可下载）， 不显示任何设备 ；点右上角「开始备份」才进入「选设备 → 选内容 → 执行 → 查看导出」四步向导。"}, {"title": "9.1 四步流程（点「开始备份」后）", "id": "ch-10-02", "html": "<p><strong>第 1 步 选择设备<\/strong>：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤。<\/p>\n<p><strong>第 2 步 选择备份内容<\/strong>：6 个内置内容项卡片——运行配置（默认）、启动配置、版本信息、接口摘要、路由表、VLAN 配置。可展开查看采集命令，支持「全选内容」「恢复默认」「清空选择」。只采集选中的项。<\/p>\n<p><strong>第 3 步 开始备份<\/strong>：核对设备与内容清单，设置并发数（1-30），点「开始备份」。每 1.2 秒轮询作业详情，显示百分比、成功/失败、每设备状态。<\/p>\n<p><strong>第 4 步 查看与导出<\/strong>：汇总 KPI + 快照明细。每台设备可「查看」全文、「下载」单份 <code>.txt<\/code>、「对比」同设备两个快照。顶部「导出 Excel」导出批次 Excel（备份汇总 / 快照明细 / 失败清单三表），「打包下载 ZIP」把整批快照按设备打成一个压缩包。<\/p>\n<p>看完点右下角「<strong>完成，返回备份记录<\/strong>」直接回到备份记录列表（不再有「上一步」），本批排在最上面；想马上再做一批可点「再备份一次」。<\/p>", "text": "第 1 步 选择设备 ：表格勾选，支持名称/IP 搜索、角色/厂商筛选、仅纳管过滤。 第 2 步 选择备份内容 ：6 个内置内容项卡片——运行配置（默认）、启动配置、版本信息、接口摘要、路由表、VLAN 配置。可展开查看采集命令，支持「全选内容」「恢复默认」「清空选择」。只采集选中的项。 第 3 步 开始备份 ：核对设备与内容清单，设置并发数（1-30），点「开始备份」。每 1.2 秒轮询作业详情，显示百分比、成功/失败、每设备状态。 第 4 步 查看与导出 ：汇总 KPI + 快照明细。每台设备可「查看」全文、「下载」单份 .txt 、「对比」同设备两个快照。顶部「导出 Excel」导出批次 Excel（备份汇总 / 快照明细 / 失败清单三表），「打包下载 ZIP」把整批快照按设备打成一个压缩包。 看完点右下角「 完成，返回备份记录 」直接回到备份记录列表（不再有「上一步」），本批排在最上面；想马上再做一批可点「再备份一次」。"}, {"title": "9.2 备份记录（默认视图）", "id": "ch-10-03", "html": "<p>进入备份中心先看到记录列表，两个 Tab：<\/p>\n<ul>\n<li><strong>批次记录<\/strong>：批次号、状态、操作人、备份内容、设备数、成功/失败、时间。点任一批次载入对应快照并跳到第 4 步；行内「下载 ZIP」整批取走每台设备的配置文件。<\/li>\n<li><strong>全部快照<\/strong>：<strong>不依赖当前批次<\/strong>，列出所有设备的全部历史快照，可「查看」全文、「下载」<code>.txt<\/code>、「对比」两份快照。刷新页面后数据仍在这里。<\/li>\n<\/ul>\n<p>批次记录行内还有「删除」：二次确认后删除该批次及其采集的快照、变更集与会话记录；<strong>正在执行的批次不能删<\/strong>，删除写审计。只删某一批，不影响其它批次的历史快照。<\/p>\n<p>右上角可「刷新」或「导出汇总 (Excel)」。向导内点「返回备份记录」回到列表；<strong>设备选择只在点了「开始备份」之后才出现<\/strong>。<\/p>\n<p>下载的 <code>.txt<\/code> 会预先清洗设备回显噪音（重复的命令回显、<code>---- More ----<\/code> 分页提示、多余空行），可直接作为配置留档；<code>===== 内容项 =====<\/code> 和 <code>$ 命令<\/code> 标记保留，便于追溯采集来源。<\/p>\n<p><strong>注意<\/strong>：未绑定 SSH 凭证的设备备份记为失败；单份快照与 ZIP 包内文本同名，都是 <code>设备名_日期.txt<\/code>（如 <code>sw1_20261204.txt<\/code>，同设备同日多份补 <code>_2<\/code>），整批打包为 <code>配置备份_批次{号}_{时间}.zip<\/code>；配置全文超过 Excel 单元格上限（32767 字符）时在表格中截断，完整内容走平台查看或单快照下载。<\/p>\n<hr />", "text": "进入备份中心先看到记录列表，两个 Tab： 批次记录 ：批次号、状态、操作人、备份内容、设备数、成功/失败、时间。点任一批次载入对应快照并跳到第 4 步；行内「下载 ZIP」整批取走每台设备的配置文件。 全部快照 ： 不依赖当前批次 ，列出所有设备的全部历史快照，可「查看」全文、「下载」 .txt 、「对比」两份快照。刷新页面后数据仍在这里。 批次记录行内还有「删除」：二次确认后删除该批次及其采集的快照、变更集与会话记录； 正在执行的批次不能删 ，删除写审计。只删某一批，不影响其它批次的历史快照。 右上角可「刷新」或「导出汇总 (Excel)」。向导内点「返回备份记录」回到列表； 设备选择只在点了「开始备份」之后才出现 。 下载的 .txt 会预先清洗设备回显噪音（重复的命令回显、 ---- More ---- 分页提示、多余空行），可直接作为配置留档； ===== 内容项 ===== 和 $ 命令 标记保留，便于追溯采集来源。 注意 ：未绑定 SSH 凭证的设备备份记为失败；单份快照与 ZIP 包内文本同名，都是 设备名_日期.txt （如 sw1_20261204.txt ，同设备同日多份补 _2 ），整批打包为 配置备份_批次{号}_{时间}.zip ；配置全文超过 Excel 单元格上限（32767 字符）时在表格中截断，完整内容走平台查看或单快照下载。"}], "id": "ch-10"}, {"title": "10 零配开局（ZTP）", "blocks": [{"title": "", "id": "ch-11-01", "html": "<p><strong>定位<\/strong>：把「未配置的新设备」自动变成「带基础配置、可 SSH 登录、可被平台纳管的设备」。平台负责<strong>生成配置与应答回连<\/strong>，现场 DHCP / 文件服务与设备自身负责<strong>执行<\/strong>。<\/p>", "text": "定位 ：把「未配置的新设备」自动变成「带基础配置、可 SSH 登录、可被平台纳管的设备」。平台负责 生成配置与应答回连 ，现场 DHCP / 文件服务与设备自身负责 执行 。"}, {"title": "10.1 端到端链路（先看懂这条链）", "id": "ch-11-02", "html": "<pre><code>① 平台存模板（模板中心·配置下发分组）\n   ↓  交换机开局基础配置 / 安全设备快速开局（Jinja2 + 变量）\n② 平台存规则（开局规则：序列号前缀/MAC/型号 → 模板 + 变量组 + 优先级）\n   ↓\n③ 平台生成 DHCP 服务端配置（Option 66/67/43），交付给现场 DHCP 服务器部署\n   ↓  设备 DHCP 拿到 IP + 引导地址 + 引导文件名\n④ 设备执行引导脚本（平台生成，放现场文件服务器 / 设备本地）\n   ↓  脚本回连 POST /api/ztp/bootstrap 上报序列号/MAC/型号\n⑤ 平台按优先级匹配规则 → 签发一次性令牌 + config_url\n   ↓\n⑥ 设备 GET config_url → 平台用 Jinja 渲染基础配置 → 设备写入启动配置并重启\n   ↓\n⑦ 【关键】设备此时只是&quot;配好了&quot;，尚未进入平台资产台账\n   ↓  到资源管理新增/导入这台设备，填管理 IP + SSH 账号密码 → 纳管\n⑧ 纳管后即可用配置下发 + 模板中心对一台/一批设备批量下发业务配置\n<\/code><\/pre>\n<p><strong>一句话概括<\/strong>：DHCP 只负责把设备引到平台；配置由平台按规则渲染后经 HTTP 交给设备；<strong>纳管这一步不会自动发生<\/strong>，必须把设备录入资产管理（手工或 Excel 导入）并绑定 SSH 凭证。<\/p>", "text": "① 平台存模板（模板中心·配置下发分组） ↓ 交换机开局基础配置 / 安全设备快速开局（Jinja2 + 变量） ② 平台存规则（开局规则：序列号前缀/MAC/型号 → 模板 + 变量组 + 优先级） ↓ ③ 平台生成 DHCP 服务端配置（Option 66/67/43），交付给现场 DHCP 服务器部署 ↓ 设备 DHCP 拿到 IP + 引导地址 + 引导文件名 ④ 设备执行引导脚本（平台生成，放现场文件服务器 / 设备本地） ↓ 脚本回连 POST /api/ztp/bootstrap 上报序列号/MAC/型号 ⑤ 平台按优先级匹配规则 → 签发一次性令牌 + config_url ↓ ⑥ 设备 GET config_url → 平台用 Jinja 渲染基础配置 → 设备写入启动配置并重启 ↓ ⑦ 【关键】设备此时只是\"配好了\"，尚未进入平台资产台账 ↓ 到资源管理新增/导入这台设备，填管理 IP + SSH 账号密码 → 纳管 ⑧ 纳管后即可用配置下发 + 模板中心对一台/一批设备批量下发业务配置 一句话概括 ：DHCP 只负责把设备引到平台；配置由平台按规则渲染后经 HTTP 交给设备； 纳管这一步不会自动发生 ，必须把设备录入资产管理（手工或 Excel 导入）并绑定 SSH 凭证。"}, {"title": "10.2 平台在链路里的真实角色（边界说清）", "id": "ch-11-03", "html": "<table>\n<thead>\n<tr>\n<th>环节<\/th>\n<th>谁做<\/th>\n<th>平台是否代劳<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>开局模板 / 变量存储<\/td>\n<td>平台模板中心<\/td>\n<td>✅ 是<\/td>\n<\/tr>\n<tr>\n<td>开局规则匹配<\/td>\n<td>平台 ZTP 模块<\/td>\n<td>✅ 是<\/td>\n<\/tr>\n<tr>\n<td>配置渲染、令牌签发<\/td>\n<td>平台 ZTP 模块<\/td>\n<td>✅ 是<\/td>\n<\/tr>\n<tr>\n<td>生成 DHCP 服务端配置文本<\/td>\n<td>平台 ZTP 模块<\/td>\n<td>✅ 只生成文本，不部署<\/td>\n<\/tr>\n<tr>\n<td>运行 DHCP 服务器<\/td>\n<td>现场 DHCP 服务器（ISC / Windows / dnsmasq）<\/td>\n<td>❌ 否<\/td>\n<\/tr>\n<tr>\n<td>存放引导脚本 / 中间文件<\/td>\n<td>现场 HTTP/TFTP/FTP 服务器<\/td>\n<td>❌ 否<\/td>\n<\/tr>\n<tr>\n<td>设备执行引导、写启动配置、重启<\/td>\n<td>设备自身<\/td>\n<td>❌ 否<\/td>\n<\/tr>\n<tr>\n<td>把设备加入资产台账（纳管）<\/td>\n<td>运维人员在资源管理操作<\/td>\n<td>❌ 否，不自动<\/td>\n<\/tr>\n<tr>\n<td>纳管后批量下发业务配置<\/td>\n<td>平台配置下发<\/td>\n<td>✅ 是<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>平台不主动连接未配置设备<\/strong>。开局阶段的网络方向是\"设备回连平台\"，不是\"平台连设备\"；只有纳管之后的作业/巡检/备份才是平台经 SSH 主动连设备。<\/p>", "text": "环节 谁做 平台是否代劳 开局模板 / 变量存储 平台模板中心 ✅ 是 开局规则匹配 平台 ZTP 模块 ✅ 是 配置渲染、令牌签发 平台 ZTP 模块 ✅ 是 生成 DHCP 服务端配置文本 平台 ZTP 模块 ✅ 只生成文本，不部署 运行 DHCP 服务器 现场 DHCP 服务器（ISC / Windows / dnsmasq） ❌ 否 存放引导脚本 / 中间文件 现场 HTTP/TFTP/FTP 服务器 ❌ 否 设备执行引导、写启动配置、重启 设备自身 ❌ 否 把设备加入资产台账（纳管） 运维人员在资源管理操作 ❌ 否，不自动 纳管后批量下发业务配置 平台配置下发 ✅ 是 平台不主动连接未配置设备 。开局阶段的网络方向是\"设备回连平台\"，不是\"平台连设备\"；只有纳管之后的作业/巡检/备份才是平台经 SSH 主动连设备。"}, {"title": "10.3 分支与协议支持矩阵（重要）", "id": "ch-11-04", "html": "<p>这一步决定你的设备能不能用零配开局：<\/p>\n<table>\n<thead>\n<tr>\n<th>目标设备<\/th>\n<th>开局方式<\/th>\n<th>需要的协议/条件<\/th>\n<th>是否需 NETCONF<\/th>\n<th>平台支持度<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>通用 CPE / 网关 / 智能网卡（可跑 Python 3）<\/td>\n<td>平台生成 Python 引导脚本，回连 HTTP 拉取配置<\/td>\n<td>DHCP + HTTP(S) 可达平台、设备可执行脚本<\/td>\n<td>❌ 不需要<\/td>\n<td>✅ 完整自动链路<\/td>\n<\/tr>\n<tr>\n<td>华为交换机/路由器（VRP）<\/td>\n<td>中间文件方式：DHCP Option 66 指向文件服务器、67 为 <code>.ini<\/code>/<code>.cfg<\/code>；或手工执行 CLI 片段<\/td>\n<td>DHCP + TFTP/FTP（或 HTTP 文件服务）<\/td>\n<td>❌ 不需要<\/td>\n<td>⚠️ 平台生成 CLI 片段与 DHCP 文本，文件服务与中间文件需现场自备<\/td>\n<\/tr>\n<tr>\n<td>H3C 交换机/路由器（Comware）<\/td>\n<td>同上，Option 43 常需携带引导 URL<\/td>\n<td>DHCP + TFTP/FTP<\/td>\n<td>❌ 不需要<\/td>\n<td>⚠️ 同上，子选项编号按机型手册核对<\/td>\n<\/tr>\n<tr>\n<td>其他品牌 / 型号（锐捷、思科等）<\/td>\n<td>平台驱动不覆盖，CLI 语法不兼容<\/td>\n<td>需自行编写设备侧脚本与模板<\/td>\n<td>❌ 不需要<\/td>\n<td>❌ 不在内置支持范围，需定制<\/td>\n<\/tr>\n<tr>\n<td>防火墙 / 安全设备<\/td>\n<td>用「安全设备快速开局」模板回连拉取<\/td>\n<td>DHCP + HTTP(S) + 设备支持脚本<\/td>\n<td>❌ 不需要<\/td>\n<td>⚠️ 模板与规则通用，设备侧脚本按厂商定制<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>协议要点<\/strong><\/p>\n<ul>\n<li><strong>NETCONF 不是必须的<\/strong>：平台设备驱动只有 SSH CLI（asyncssh，默认 22 端口）和 Mock 两种，没有 NETCONF 驱动；开局链路上根本不用 NETCONF。<\/li>\n<li><strong>开局最低要求<\/strong>：设备支持 DHCP 获取地址，且能拿到并执行引导脚本/中间文件，能与平台的 HTTP 端口互通。<\/li>\n<li><strong>纳管最低要求<\/strong>：设备 SSH 服务开启、账号密码可用、22 端口可达——作业、巡检、备份、配置采集全部走 SSH CLI。<\/li>\n<li><strong>SNMP / LLDP<\/strong>：SNMP 只作为\"配置命令\"下发（snmp-agent），平台不通过 SNMP 采集；拓扑页的 LLDP 邻居是简化模拟，不是真发现。<\/li>\n<\/ul>", "text": "这一步决定你的设备能不能用零配开局： 目标设备 开局方式 需要的协议/条件 是否需 NETCONF 平台支持度 通用 CPE / 网关 / 智能网卡（可跑 Python 3） 平台生成 Python 引导脚本，回连 HTTP 拉取配置 DHCP + HTTP(S) 可达平台、设备可执行脚本 ❌ 不需要 ✅ 完整自动链路 华为交换机/路由器（VRP） 中间文件方式：DHCP Option 66 指向文件服务器、67 为 .ini / .cfg ；或手工执行 CLI 片段 DHCP + TFTP/FTP（或 HTTP 文件服务） ❌ 不需要 ⚠️ 平台生成 CLI 片段与 DHCP 文本，文件服务与中间文件需现场自备 H3C 交换机/路由器（Comware） 同上，Option 43 常需携带引导 URL DHCP + TFTP/FTP ❌ 不需要 ⚠️ 同上，子选项编号按机型手册核对 其他品牌 / 型号（锐捷、思科等） 平台驱动不覆盖，CLI 语法不兼容 需自行编写设备侧脚本与模板 ❌ 不需要 ❌ 不在内置支持范围，需定制 防火墙 / 安全设备 用「安全设备快速开局」模板回连拉取 DHCP + HTTP(S) + 设备支持脚本 ❌ 不需要 ⚠️ 模板与规则通用，设备侧脚本按厂商定制 协议要点 NETCONF 不是必须的 ：平台设备驱动只有 SSH CLI（asyncssh，默认 22 端口）和 Mock 两种，没有 NETCONF 驱动；开局链路上根本不用 NETCONF。 开局最低要求 ：设备支持 DHCP 获取地址，且能拿到并执行引导脚本/中间文件，能与平台的 HTTP 端口互通。 纳管最低要求 ：设备 SSH 服务开启、账号密码可用、22 端口可达——作业、巡检、备份、配置采集全部走 SSH CLI。 SNMP / LLDP ：SNMP 只作为\"配置命令\"下发（snmp-agent），平台不通过 SNMP 采集；拓扑页的 LLDP 邻居是简化模拟，不是真发现。"}, {"title": "10.4 开局规则", "id": "ch-11-05", "html": "<p>「开局规则与回连」Tab 点「新增开局规则」，填写：规则名称、匹配方式（序列号前缀 / MAC 段 / 型号 / 上联端口）、匹配值、套用模板 ID、优先级（升序匹配）、启用状态。平台预置默认规则「接入交换机自动开局」（序列号前缀 <code>210235A<\/code> → 交换机开局基础配置模板）。规则删改仅管理员可用。<\/p>", "text": "「开局规则与回连」Tab 点「新增开局规则」，填写：规则名称、匹配方式（序列号前缀 / MAC 段 / 型号 / 上联端口）、匹配值、套用模板 ID、优先级（升序匹配）、启用状态。平台预置默认规则「接入交换机自动开局」（序列号前缀 210235A → 交换机开局基础配置模板）。规则删改仅管理员可用。"}, {"title": "10.5 手工回连验证（联调用）", "id": "ch-11-06", "html": "<p>在右侧表单填序列号、MAC、型号，点「手工回连验证」：匹配成功返回令牌和 <code>config_url<\/code>，点「预览拉取的配置」可看到渲染后的完整配置；未匹配提示「转人工开局」。引导记录在「引导记录」Tab 查看（状态：已匹配 / 已拉取配置 / 未匹配 + 来源 IP + 拉取时间）。<\/p>\n<p>拉取配置时平台合并 global + group 变量，并补默认值：hostname（由序列号/MAC 清洗）、vlan_id=10、ntp_server=10.0.0.1、snmp_community=public、mgmt_ip=客户端 IP。令牌仅记录拉取状态，<strong>不做一次性失效校验<\/strong>。<\/p>", "text": "在右侧表单填序列号、MAC、型号，点「手工回连验证」：匹配成功返回令牌和 config_url ，点「预览拉取的配置」可看到渲染后的完整配置；未匹配提示「转人工开局」。引导记录在「引导记录」Tab 查看（状态：已匹配 / 已拉取配置 / 未匹配 + 来源 IP + 拉取时间）。 拉取配置时平台合并 global + group 变量，并补默认值：hostname（由序列号/MAC 清洗）、vlan_id=10、ntp_server=10.0.0.1、snmp_community=public、mgmt_ip=客户端 IP。令牌仅记录拉取状态， 不做一次性失效校验 。"}, {"title": "10.6 DHCP 引导配置", "id": "ch-11-07", "html": "<p>「DHCP 引导配置」Tab 填写平台引导地址（Option 43）、服务器地址（Option 66）、网段、掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数，选择格式（ISC / Windows PS / dnsmasq），点「生成配置」预览、「下载」保存后<strong>部署到现场 DHCP 服务器<\/strong>并重启 DHCP 服务。Windows 脚本需管理员权限运行。<\/p>\n<p>生成的配置包含：<code>next-server<\/code>/Option 66（服务器 IP）、Option 67（引导文件名）、Option 43（平台 URL，厂商子选项编号按设备手册核对）、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。<\/p>", "text": "「DHCP 引导配置」Tab 填写平台引导地址（Option 43）、服务器地址（Option 66）、网段、掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数，选择格式（ISC / Windows PS / dnsmasq），点「生成配置」预览、「下载」保存后 部署到现场 DHCP 服务器 并重启 DHCP 服务。Windows 脚本需管理员权限运行。 生成的配置包含： next-server /Option 66（服务器 IP）、Option 67（引导文件名）、Option 43（平台 URL，厂商子选项编号按设备手册核对）、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。"}, {"title": "10.7 设备侧引导脚本", "id": "ch-11-08", "html": "<p>「设备侧引导脚本」Tab 选择目标后点「生成脚本」：<\/p>\n<ul>\n<li><strong>通用 Python<\/strong>：回连平台 → 拉取配置 → 写到 <code>/tmp/startup.cfg<\/code>，仅用标准库；设备需能运行 Python 3，序列号默认读 DMI（交换机通常没有，需要设 <code>ZTP_SERIAL<\/code> 环境变量或改脚本）。<\/li>\n<li><strong>华为 CLI / H3C CLI<\/strong>：给出 DHCP 取其地址、从文件服务器拉取 <code>startup.cfg<\/code>、设为下次启动配置、重启的命令片段，供现场按机型核对后使用。<\/li>\n<\/ul>", "text": "「设备侧引导脚本」Tab 选择目标后点「生成脚本」： 通用 Python ：回连平台 → 拉取配置 → 写到 /tmp/startup.cfg ，仅用标准库；设备需能运行 Python 3，序列号默认读 DMI（交换机通常没有，需要设 ZTP_SERIAL 环境变量或改脚本）。 华为 CLI / H3C CLI ：给出 DHCP 取其地址、从文件服务器拉取 startup.cfg 、设为下次启动配置、重启的命令片段，供现场按机型核对后使用。"}, {"title": "10.8 纳管与批量下发（别漏了这一步）", "id": "ch-11-09", "html": "<ol>\n<li>设备开局完成后，到「资源管理 → 新增设备」或 Excel 批量导入，填入开局后的管理 IP 与 SSH 账号密码（开局模板默认创建 <code>ztpadmin<\/code>，<strong>生产环境必须改密<\/strong>）。<\/li>\n<li>保存后平台自动采集型号/版本/序列号；点「重新采集」可重试。设备状态变为「已纳管」。<\/li>\n<li>到「配置下发 → 发起下发」按分组/逐台选设备，选模板中心配置模板，配变量 → 预演 → 执行。可对一批设备批量下发业务配置。<\/li>\n<li>命名提示：开局模板负责基础可达（主机名、管理 VLAN、SSH、NTP、SNMP），业务配置请用单独模板，不要把两类混在一起。<\/li>\n<\/ol>", "text": "设备开局完成后，到「资源管理 → 新增设备」或 Excel 批量导入，填入开局后的管理 IP 与 SSH 账号密码（开局模板默认创建 ztpadmin ， 生产环境必须改密 ）。 保存后平台自动采集型号/版本/序列号；点「重新采集」可重试。设备状态变为「已纳管」。 到「配置下发 → 发起下发」按分组/逐台选设备，选模板中心配置模板，配变量 → 预演 → 执行。可对一批设备批量下发业务配置。 命名提示：开局模板负责基础可达（主机名、管理 VLAN、SSH、NTP、SNMP），业务配置请用单独模板，不要把两类混在一起。"}, {"title": "10.9 限制清单（上线前必读）", "id": "ch-11-10", "html": "<ol>\n<li><strong>不自动纳管<\/strong>：开局成功 ≠ 平台已纳管，必须手工/Excel 录入资产。<\/li>\n<li><strong>不主动开局<\/strong>：平台不连接未配置设备；方向是设备回连平台。<\/li>\n<li><strong>不托管基础设施<\/strong>：DHCP 服务器、文件服务器（HTTP/TFTP/FTP）都要现场自行部署与维护。<\/li>\n<li><strong>品牌范围<\/strong>：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制脚本与模板。<\/li>\n<li><strong>安全<\/strong>：<code>/api/ztp/bootstrap<\/code> 与令牌拉取端点按免登录设计，上线前必须叠加请求签名、序列号/MAC 白名单、速率限制；联调结束后把监听地址从 <code>0.0.0.0<\/code> 收回 <code>127.0.0.1<\/code> 或加防火墙白名单；令牌当前不校验一次性与过期。<\/li>\n<li><strong>默认口令<\/strong>：开局模板内的 <code>ztpadmin / Admin@123456<\/code> 是演示值，生产必须替换为强密码并纳入凭证管理。<\/li>\n<li><strong>一致性<\/strong>：Option 43 子选项编号、引导文件名、保存配置命令各厂商/机型差异大，模板与脚本生成后必须按现场设备手册逐项核对。<\/li>\n<\/ol>\n<hr />", "text": "不自动纳管 ：开局成功 ≠ 平台已纳管，必须手工/Excel 录入资产。 不主动开局 ：平台不连接未配置设备；方向是设备回连平台。 不托管基础设施 ：DHCP 服务器、文件服务器（HTTP/TFTP/FTP）都要现场自行部署与维护。 品牌范围 ：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制脚本与模板。 安全 ： /api/ztp/bootstrap 与令牌拉取端点按免登录设计，上线前必须叠加请求签名、序列号/MAC 白名单、速率限制；联调结束后把监听地址从 0.0.0.0 收回 127.0.0.1 或加防火墙白名单；令牌当前不校验一次性与过期。 默认口令 ：开局模板内的 ztpadmin / Admin@123456 是演示值，生产必须替换为强密码并纳入凭证管理。 一致性 ：Option 43 子选项编号、引导文件名、保存配置命令各厂商/机型差异大，模板与脚本生成后必须按现场设备手册逐项核对。"}], "id": "ch-11"}, {"title": "11 合规基线（Compliance）", "blocks": [{"title": "", "id": "ch-12-01", "html": "<p><strong>定位<\/strong>：配置一次采集、多规则判定、差异与整改建议、合规得分。<\/p>", "text": "定位 ：配置一次采集、多规则判定、差异与整改建议、合规得分。"}, {"title": "11.1 基线与规则", "id": "ch-12-02", "html": "<p>页面分为基线库表、比对批次表、检查规则表。点击基线行加载该基线的规则；「新增规则」填写：检查项名称、判定方式（presence / absence / regex / version_min）、期望文本或表达式、风险等级（高/中/低）、整改命令（可多行）。规则行可「删除」。基线/规则的新增与删除仅管理员可用。<\/p>", "text": "页面分为基线库表、比对批次表、检查规则表。点击基线行加载该基线的规则；「新增规则」填写：检查项名称、判定方式（presence / absence / regex / version_min）、期望文本或表达式、风险等级（高/中/低）、整改命令（可多行）。规则行可「删除」。基线/规则的新增与删除仅管理员可用。"}, {"title": "11.2 发起比对", "id": "ch-12-03", "html": "<p>点「发起比对」，选择合规基线、比对设备（多选）、并发数（1-30），点「提交比对」。异步执行，批次表每 8 秒自动刷新。<\/p>", "text": "点「发起比对」，选择合规基线、比对设备（多选）、并发数（1-30），点「提交比对」。异步执行，批次表每 8 秒自动刷新。"}, {"title": "11.3 查看结果", "id": "ch-12-04", "html": "<p>点击批次行加载结果，显示合规得分（≥80 绿、≥60 黄、否则红）、KPI 和结果表（设备/检查项/等级/结论/实测/判定说明/整改建议）。可按「全部 / 仅不合规 / 仅通过」筛选。点「查看 HTML 报告」打开报告。结论分为通过、不合规、不可达。<\/p>\n<hr />", "text": "点击批次行加载结果，显示合规得分（≥80 绿、≥60 黄、否则红）、KPI 和结果表（设备/检查项/等级/结论/实测/判定说明/整改建议）。可按「全部 / 仅不合规 / 仅通过」筛选。点「查看 HTML 报告」打开报告。结论分为通过、不合规、不可达。"}], "id": "ch-12"}, {"title": "12 审计（Audit）", "blocks": [{"title": "", "id": "ch-13-01", "html": "<p><strong>定位<\/strong>：追溯「谁在什么时候对哪台设备做了什么」，日志保留不少于 6 个月。<\/p>\n<p><strong>查询<\/strong>：可按目标/详情关键词、操作人、动作类型筛选，点「查询」或回车触发。动作类型下拉包含 10 种常用动作（login、credential.reveal、template.create/update、job.create/execute/rollback、inspect.run、backup.run、user.create）。<\/p>\n<p><strong>表格列<\/strong>：编号、时间、操作人、动作（code）、对象、详情、来源 IP。每页 20 条分页。<\/p>\n<p><strong>注意<\/strong>：动作下拉是常用动作子集，实际记录的动作更多（如 credential.test/update、job.dryrun/confirm、template.category.*、template.delete、compliance.run 等），要筛这些可留空动作条件。<\/p>\n<hr />", "text": "定位 ：追溯「谁在什么时候对哪台设备做了什么」，日志保留不少于 6 个月。 查询 ：可按目标/详情关键词、操作人、动作类型筛选，点「查询」或回车触发。动作类型下拉包含 10 种常用动作（login、credential.reveal、template.create/update、job.create/execute/rollback、inspect.run、backup.run、user.create）。 表格列 ：编号、时间、操作人、动作（code）、对象、详情、来源 IP。每页 20 条分页。 注意 ：动作下拉是常用动作子集，实际记录的动作更多（如 credential.test/update、job.dryrun/confirm、template.category.*、template.delete、compliance.run 等），要筛这些可留空动作条件。"}], "id": "ch-13"}, {"title": "13 系统设置（System）", "blocks": [{"title": "", "id": "ch-14-01", "html": "<p><strong>定位<\/strong>：用户管理、通知渠道、运行信息。仅管理员可访问。<\/p>", "text": "定位 ：用户管理、通知渠道、运行信息。仅管理员可访问。"}, {"title": "13.1 用户管理", "id": "ch-14-02", "html": "<p>表格列：用户名、姓名、角色、最近登录、状态、操作。<\/p>\n<p><strong>新增用户<\/strong>：点「新增用户」填写用户名（必填）、姓名、初始密码（留空用默认密码 <code>ChangeMe@123<\/code>）、角色（观察者 / 操作员 / 管理员）。<\/p>\n<p><strong>编辑用户<\/strong>：行内「编辑」可改姓名、角色、重置密码（留空表示不修改）。用户名是登录凭据，创建后不可改。<\/p>\n<p><strong>停用 / 启用<\/strong>：行内「停用」后该账号<strong>立即无法登录<\/strong>，已登录的会话在下一次请求时也会被拒绝（鉴权每次都会校验账号启用状态，不必等 token 过期）。人员离职、账号交接时用它代替删除，保留历史审计记录的归属。<\/p>\n<p><strong>两条防锁死规则<\/strong>（后端强制，不是前端提示）：<\/p>\n<ul>\n<li>不能降级或停用<strong>当前登录的账号<\/strong>——请让另一位管理员操作；<\/li>\n<li>系统必须保留<strong>至少一个启用的管理员<\/strong>。<\/li>\n<\/ul>\n<p>没有这两条，管理员一不留神把自己改成观察者，就再也进不了设置页，且没有超级管理员兜底。<\/p>", "text": "表格列：用户名、姓名、角色、最近登录、状态、操作。 新增用户 ：点「新增用户」填写用户名（必填）、姓名、初始密码（留空用默认密码 ChangeMe@123 ）、角色（观察者 / 操作员 / 管理员）。 编辑用户 ：行内「编辑」可改姓名、角色、重置密码（留空表示不修改）。用户名是登录凭据，创建后不可改。 停用 / 启用 ：行内「停用」后该账号 立即无法登录 ，已登录的会话在下一次请求时也会被拒绝（鉴权每次都会校验账号启用状态，不必等 token 过期）。人员离职、账号交接时用它代替删除，保留历史审计记录的归属。 两条防锁死规则 （后端强制，不是前端提示）： 不能降级或停用 当前登录的账号 ——请让另一位管理员操作； 系统必须保留 至少一个启用的管理员 。 没有这两条，管理员一不留神把自己改成观察者，就再也进不了设置页，且没有超级管理员兜底。"}, {"title": "13.2 通知渠道", "id": "ch-14-03", "html": "<p>显示渠道名称、类型、启用/停用状态；管理员可新增渠道。点「测试通知」可预览推送内容与发送目标。<\/p>", "text": "显示渠道名称、类型、启用/停用状态；管理员可新增渠道。点「测试通知」可预览推送内容与发送目标。"}, {"title": "13.3 运行信息", "id": "ch-14-04", "html": "<p>显示 <code>driver_mode<\/code>、<code>app_name<\/code>、<code>version<\/code> 等 JSON，可直接确认当前驱动是 Mock 还是 SSH CLI。<\/p>\n<hr />", "text": "显示 driver_mode 、 app_name 、 version 等 JSON，可直接确认当前驱动是 Mock 还是 SSH CLI。"}], "id": "ch-14"}, {"title": "14 拓扑（Topo）", "blocks": [{"title": "", "id": "ch-15-01", "html": "<p><strong>定位<\/strong>：基于 LLDP 邻居自动发现的真实链路拓扑，支持拖动布局、缩放/平移、节点详情与手工补链。<\/p>", "text": "定位 ：基于 LLDP 邻居自动发现的真实链路拓扑，支持拖动布局、缩放/平移、节点详情与手工补链。"}, {"title": "14.1 数据来源与链路真实性", "id": "ch-15-02", "html": "<ul>\n<li>点「LLDP 采集」：平台对<strong>已绑定 SSH 凭证的纳管设备<\/strong>逐台登录，执行 <code>display lldp neighbor brief<\/code>（H3C 还会尝试 <code>display lldp neighbor-information list<\/code>），解析邻居表并落库。<\/li>\n<li>采集在<strong>后台执行<\/strong>：点击后立即返回\"已提交 N 台设备\"，页面自动轮询图谱（每次 1.5 秒，最多 15 秒）。几十台设备时不必干等，可以先切别的页面，回来点刷新即可看到结果。采集失败的设备会同时把台账里的连接状态写成异常，不会出现\"拓扑里连不上、台账却显示在线\"。<\/li>\n<li>解析兼容华为 VRP、H3C Comware 与通用接口命名；采集后按「本设备」覆盖旧 LLDP 链路，自动去重并过滤自环。<\/li>\n<li>邻居名/管理 IP 自动匹配资产库：匹配到则连线到真实节点，匹配不到则显示为虚线「未匹配资产」虚拟节点，提示需先纳管该设备。<\/li>\n<li><strong>手工链路<\/strong>：设备未开 LLDP 或无法采集时，可点「手工添加链路」录入；手工链路不会被采集覆盖。<\/li>\n<li>未指定设备时「采集」会遍历全部纳管设备；也可在节点详情里点「采集此设备 LLDP」单台采集。<\/li>\n<\/ul>", "text": "点「LLDP 采集」：平台对 已绑定 SSH 凭证的纳管设备 逐台登录，执行 display lldp neighbor brief （H3C 还会尝试 display lldp neighbor-information list ），解析邻居表并落库。 采集在 后台执行 ：点击后立即返回\"已提交 N 台设备\"，页面自动轮询图谱（每次 1.5 秒，最多 15 秒）。几十台设备时不必干等，可以先切别的页面，回来点刷新即可看到结果。采集失败的设备会同时把台账里的连接状态写成异常，不会出现\"拓扑里连不上、台账却显示在线\"。 解析兼容华为 VRP、H3C Comware 与通用接口命名；采集后按「本设备」覆盖旧 LLDP 链路，自动去重并过滤自环。 邻居名/管理 IP 自动匹配资产库：匹配到则连线到真实节点，匹配不到则显示为虚线「未匹配资产」虚拟节点，提示需先纳管该设备。 手工链路 ：设备未开 LLDP 或无法采集时，可点「手工添加链路」录入；手工链路不会被采集覆盖。 未指定设备时「采集」会遍历全部纳管设备；也可在节点详情里点「采集此设备 LLDP」单台采集。"}, {"title": "14.2 拓扑图操作", "id": "ch-15-03", "html": "<ul>\n<li><strong>节点<\/strong>：显示名称、管理 IP、角色；绿色=在线，灰色=离线/未知。<\/li>\n<li><strong>拖动<\/strong>：按住节点拖到任意位置，松开后自动保存坐标（右上角提示「布局保存中」）。<\/li>\n<li><strong>画布<\/strong>：鼠标滚轮缩放，空白处按住拖动平移；工具栏提供放大/缩小/适应画布。<\/li>\n<li><strong>自动布局<\/strong>：按 核心→汇聚→接入 分层自动排布；「恢复自动布局」清除手工坐标。<\/li>\n<li><strong>搜索<\/strong>：顶部输入框按设备名或 IP 过滤节点。<\/li>\n<li><strong>节点详情<\/strong>：点击节点打开右侧抽屉，显示设备信息与该设备的全部链路（含方向、端口、来源），可单台采集、删除链路、跳转到台账或下发作业。<\/li>\n<li><strong>链路菜单<\/strong>：可清除 LLDP 链路、手工链路或全部链路（不影响设备台账）。<\/li>\n<\/ul>", "text": "节点 ：显示名称、管理 IP、角色；绿色=在线，灰色=离线/未知。 拖动 ：按住节点拖到任意位置，松开后自动保存坐标（右上角提示「布局保存中」）。 画布 ：鼠标滚轮缩放，空白处按住拖动平移；工具栏提供放大/缩小/适应画布。 自动布局 ：按 核心→汇聚→接入 分层自动排布；「恢复自动布局」清除手工坐标。 搜索 ：顶部输入框按设备名或 IP 过滤节点。 节点详情 ：点击节点打开右侧抽屉，显示设备信息与该设备的全部链路（含方向、端口、来源），可单台采集、删除链路、跳转到台账或下发作业。 链路菜单 ：可清除 LLDP 链路、手工链路或全部链路（不影响设备台账）。"}, {"title": "14.3 前提条件与限制", "id": "ch-15-04", "html": "<ul>\n<li>设备必须已纳管（绑定 SSH 凭证）且在拓扑中可见；未纳管设备只在台账里，不参与采集。<\/li>\n<li>设备侧 LLDP 需开启（华为 <code>lldp enable<\/code>、H3C <code>lldp enable<\/code>）；否则采集返回 0 条邻居。<\/li>\n<li>链路方向为设备上报的本端端口→邻居端口，仅表示 LLDP 可见的直连关系，不代表物理连线唯一性。<\/li>\n<li>当前驱动仅覆盖 SSH CLI 与 Mock；Mock 模式下所有设备返回固定邻居回显，用于功能演示。<\/li>\n<\/ul>\n<hr />", "text": "设备必须已纳管（绑定 SSH 凭证）且在拓扑中可见；未纳管设备只在台账里，不参与采集。 设备侧 LLDP 需开启（华为 lldp enable 、H3C lldp enable ）；否则采集返回 0 条邻居。 链路方向为设备上报的本端端口→邻居端口，仅表示 LLDP 可见的直连关系，不代表物理连线唯一性。 当前驱动仅覆盖 SSH CLI 与 Mock；Mock 模式下所有设备返回固定邻居回显，用于功能演示。"}], "id": "ch-15"}, {"title": "15 常见问题", "blocks": [{"title": "", "id": "ch-16-01", "html": "<p><strong>Q：为什么点「模拟回连」提示未匹配规则？<\/strong>\nA：检查「开局规则与回连」Tab 是否有启用的规则，且序列号前缀与规则的匹配值一致（默认规则匹配 <code>210235A<\/code> 开头）。<\/p>\n<p><strong>Q：为什么设备型号/版本是空的？<\/strong>\nA：这些字段由纳管后 SSH 自动采集。确认设备已填 SSH 凭证且状态为「已纳管」，可点「重新采集」重试。<\/p>\n<p><strong>Q：导入/新增时填的设备名称不对，能自动改吗？<\/strong>\nA：能。设备名称只是占位，采集会读取设备真实 <code>sysname<\/code> 并自动同步。也可点「重新采集」立即同步。<\/p>\n<p><strong>Q：采集成功，但设备名还是我之前乱填的，对不上？<\/strong>\nA：按顺序排查三点：① 页面顶部是否有橙色「模拟驱动」提示条——有的话说明当前 <code>DRIVER_MODE=mock<\/code>，根本没连设备，改成 <code>ssh<\/code> 后重启；② 点「记录」看原始回显里 <code>sysname<\/code> 那行到底有没有、值是什么；③ 设备是否使用出厂默认名（<code>H3C<\/code>/<code>Huawei<\/code>/<code>switch01<\/code>）——这类名字不会被用来覆盖台账，否则多台设备会全部同名，建议先在设备上配置 <code>sysname<\/code>。<\/p>\n<p><strong>Q：为什么序列号一直采不到？<\/strong>\nA：序列号不在配置文件里。H3C 需要 <code>display device manuinfo<\/code>，华为需要 <code>display esn<\/code>，平台已按厂商自动选择。若仍为空，可能是账号权限不足或设备不支持该命令，可在「采集记录」里看原始回显确认。<\/p>\n<p><strong>Q：为什么创建作业后不能执行？<\/strong>\nA：创建和预演是操作员权限，执行和回滚需管理员。请用管理员账号登录后在预演页勾选确认框执行。<\/p>\n<p><strong>Q：巡检/备份显示「不可达」或失败？<\/strong>\nA：设备未绑定 SSH 凭证，或 SSH 连通性异常。到资源管理/凭证管理检查凭证，并用「测试 SSH 连接」验证。<\/p>\n<p><strong>Q：为什么列表里看不到某些模板？<\/strong>\nA：模板可能被软删除，或当前分组 Tab 不对。用分组下拉/Tab 切换查看，已删除模板不可恢复。<\/p>\n<p><strong>Q：导出的 Excel 里配置内容被截断？<\/strong>\nA：Excel 单单元格上限 32767 字符，超长配置在表格里截断并标注，完整内容请在平台内查看或下载单份 <code>.txt<\/code>。<\/p>\n<hr />", "text": "Q：为什么点「模拟回连」提示未匹配规则？ A：检查「开局规则与回连」Tab 是否有启用的规则，且序列号前缀与规则的匹配值一致（默认规则匹配 210235A 开头）。 Q：为什么设备型号/版本是空的？ A：这些字段由纳管后 SSH 自动采集。确认设备已填 SSH 凭证且状态为「已纳管」，可点「重新采集」重试。 Q：导入/新增时填的设备名称不对，能自动改吗？ A：能。设备名称只是占位，采集会读取设备真实 sysname 并自动同步。也可点「重新采集」立即同步。 Q：采集成功，但设备名还是我之前乱填的，对不上？ A：按顺序排查三点：① 页面顶部是否有橙色「模拟驱动」提示条——有的话说明当前 DRIVER_MODE=mock ，根本没连设备，改成 ssh 后重启；② 点「记录」看原始回显里 sysname 那行到底有没有、值是什么；③ 设备是否使用出厂默认名（ H3C / Huawei / switch01 ）——这类名字不会被用来覆盖台账，否则多台设备会全部同名，建议先在设备上配置 sysname 。 Q：为什么序列号一直采不到？ A：序列号不在配置文件里。H3C 需要 display device manuinfo ，华为需要 display esn ，平台已按厂商自动选择。若仍为空，可能是账号权限不足或设备不支持该命令，可在「采集记录」里看原始回显确认。 Q：为什么创建作业后不能执行？ A：创建和预演是操作员权限，执行和回滚需管理员。请用管理员账号登录后在预演页勾选确认框执行。 Q：巡检/备份显示「不可达」或失败？ A：设备未绑定 SSH 凭证，或 SSH 连通性异常。到资源管理/凭证管理检查凭证，并用「测试 SSH 连接」验证。 Q：为什么列表里看不到某些模板？ A：模板可能被软删除，或当前分组 Tab 不对。用分组下拉/Tab 切换查看，已删除模板不可恢复。 Q：导出的 Excel 里配置内容被截断？ A：Excel 单单元格上限 32767 字符，超长配置在表格里截断并标注，完整内容请在平台内查看或下载单份 .txt 。"}], "id": "ch-16"}, {"title": "附录 A 状态字典", "blocks": [{"title": "", "id": "ch-17-01", "html": "<table>\n<thead>\n<tr>\n<th>状态<\/th>\n<th>含义<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>pending<\/td>\n<td>待执行<\/td>\n<\/tr>\n<tr>\n<td>dryrun<\/td>\n<td>已预演<\/td>\n<\/tr>\n<tr>\n<td>confirmed<\/td>\n<td>已确认<\/td>\n<\/tr>\n<tr>\n<td>running<\/td>\n<td>执行中<\/td>\n<\/tr>\n<tr>\n<td>backup<\/td>\n<td>备份中<\/td>\n<\/tr>\n<tr>\n<td>success<\/td>\n<td>成功<\/td>\n<\/tr>\n<tr>\n<td>partial<\/td>\n<td>部分成功<\/td>\n<\/tr>\n<tr>\n<td>failed<\/td>\n<td>失败<\/td>\n<\/tr>\n<tr>\n<td>aborted<\/td>\n<td>已中止<\/td>\n<\/tr>\n<tr>\n<td>normal<\/td>\n<td>正常<\/td>\n<\/tr>\n<tr>\n<td>attention<\/td>\n<td>关注<\/td>\n<\/tr>\n<tr>\n<td>abnormal<\/td>\n<td>异常<\/td>\n<\/tr>\n<tr>\n<td>unreachable<\/td>\n<td>不可达<\/td>\n<\/tr>\n<tr>\n<td>online / offline<\/td>\n<td>在线 / 离线<\/td>\n<\/tr>\n<tr>\n<td>unknown<\/td>\n<td>未知<\/td>\n<\/tr>\n<\/tbody>\n<\/table>", "text": "状态 含义 pending 待执行 dryrun 已预演 confirmed 已确认 running 执行中 backup 备份中 success 成功 partial 部分成功 failed 失败 aborted 已中止 normal 正常 attention 关注 abnormal 异常 unreachable 不可达 online / offline 在线 / 离线 unknown 未知"}], "id": "ch-17"}, {"title": "附录 B 核心接口速查", "blocks": [{"title": "", "id": "ch-18-01", "html": "<table>\n<thead>\n<tr>\n<th>模块<\/th>\n<th>前缀<\/th>\n<th>只读<\/th>\n<th>写入<\/th>\n<th>高权限<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>总览<\/td>\n<td>/api/dashboard<\/td>\n<td>GET /summary（设备态势+风险待办+作业/巡检/备份概况，一次聚合）<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<\/tr>\n<tr>\n<td>资源<\/td>\n<td>/api/assets<\/td>\n<td>GET /（支持 keyword/status/role/group_id）、/stats、/groups、/discoveries、/discoveries/{id}<\/td>\n<td>POST/PUT/DELETE、/import、/rediscover、/test-connection<\/td>\n<td>—<\/td>\n<\/tr>\n<tr>\n<td>资源-采集记录下载<\/td>\n<td>/api/assets/discoveries<\/td>\n<td>GET /{id}/export（txt）、/export（csv）<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<\/tr>\n<tr>\n<td>凭证<\/td>\n<td>/api/credentials<\/td>\n<td>GET /（operator）<\/td>\n<td>POST /test、POST、PUT<\/td>\n<td>GET /{id}/reveal<\/td>\n<\/tr>\n<tr>\n<td>模板<\/td>\n<td>/api/templates<\/td>\n<td>GET /、/categories、/vars<\/td>\n<td>POST /preview、/parse/*<\/td>\n<td>POST/PUT/DELETE、分组 CRUD<\/td>\n<\/tr>\n<tr>\n<td>作业<\/td>\n<td>/api/jobs<\/td>\n<td>GET /、/{id}/stream<\/td>\n<td>POST、/dryrun<\/td>\n<td>/confirm、/execute、/rollback、DELETE /{id}<\/td>\n<\/tr>\n<tr>\n<td>巡检<\/td>\n<td>/api/inspect<\/td>\n<td>GET /items、/runs、/export（Excel）、/runs/{id}/export-zip（ZIP 文本包）<\/td>\n<td>POST /runs<\/td>\n<td>POST /items、/templates、DELETE /runs/{id}<\/td>\n<\/tr>\n<tr>\n<td>备份<\/td>\n<td>/api/backup<\/td>\n<td>GET /items、/jobs、/snapshots、/export（Excel）、/snapshots/{id}/export（txt）、/jobs/{id}/export-zip（ZIP）<\/td>\n<td>POST /backup<\/td>\n<td>DELETE /jobs/{id}<\/td>\n<\/tr>\n<tr>\n<td>开局<\/td>\n<td>/api/ztp<\/td>\n<td>GET /rules、/dhcp/*、/bootstraps<\/td>\n<td>POST /bootstrap（免登录）<\/td>\n<td>POST/DELETE /rules<\/td>\n<\/tr>\n<tr>\n<td>合规<\/td>\n<td>/api/compliance<\/td>\n<td>GET /baselines、/rules、/runs<\/td>\n<td>POST /runs<\/td>\n<td>基线/规则增删改<\/td>\n<\/tr>\n<tr>\n<td>审计<\/td>\n<td>/api/audit-logs<\/td>\n<td>GET<\/td>\n<td>—<\/td>\n<td>—<\/td>\n<\/tr>\n<tr>\n<td>系统<\/td>\n<td>/api/users、/api/notify<\/td>\n<td>GET /config<\/td>\n<td>POST /channels<\/td>\n<td>用户管理<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<p><em>本手册由平台代码事实梳理生成，界面文案与按钮名称以实际版本为准。<\/em><\/p>", "text": "模块 前缀 只读 写入 高权限 总览 /api/dashboard GET /summary（设备态势+风险待办+作业/巡检/备份概况，一次聚合） — — 资源 /api/assets GET /（支持 keyword/status/role/group_id）、/stats、/groups、/discoveries、/discoveries/{id} POST/PUT/DELETE、/import、/rediscover、/test-connection — 资源-采集记录下载 /api/assets/discoveries GET /{id}/export（txt）、/export（csv） — — 凭证 /api/credentials GET /（operator） POST /test、POST、PUT GET /{id}/reveal 模板 /api/templates GET /、/categories、/vars POST /preview、/parse/* POST/PUT/DELETE、分组 CRUD 作业 /api/jobs GET /、/{id}/stream POST、/dryrun /confirm、/execute、/rollback、DELETE /{id} 巡检 /api/inspect GET /items、/runs、/export（Excel）、/runs/{id}/export-zip（ZIP 文本包） POST /runs POST /items、/templates、DELETE /runs/{id} 备份 /api/backup GET /items、/jobs、/snapshots、/export（Excel）、/snapshots/{id}/export（txt）、/jobs/{id}/export-zip（ZIP） POST /backup DELETE /jobs/{id} 开局 /api/ztp GET /rules、/dhcp/*、/bootstraps POST /bootstrap（免登录） POST/DELETE /rules 合规 /api/compliance GET /baselines、/rules、/runs POST /runs 基线/规则增删改 审计 /api/audit-logs GET — — 系统 /api/users、/api/notify GET /config POST /channels 用户管理 本手册由平台代码事实梳理生成，界面文案与按钮名称以实际版本为准。"}], "id": "ch-18"}]}</script>
+<script>
+(function(){
+  var DATA=JSON.parse(document.getElementById('manualData').textContent);
+  var CHAPTERS=DATA.chapters;
+  var $=function(id){return document.getElementById(id)};
+  var toc=$('toc'),content=$('content'),search=$('search');
+  var current=-1; // -1 表示前言/封面
+  var targets=[]; // 顺序导航目标 [{id,title,el}]
+
+  /* ---------- 目录树 ---------- */
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+  function addTocItem(parent,cls,label,targetId,children){
+    var row=el('div','toc-item '+cls);
+    var arrow=el('span','arrow',children?'▶':'·');
+    row.appendChild(arrow);row.appendChild(el('span','txt',label));
+    row.addEventListener('click',function(){
+      if(children){arrow.classList.toggle('open');children.classList.toggle('show')}
+      goto(targetId);setActive(targetId);
+    });
+    parent.appendChild(row);
+    if(children)parent.appendChild(children);
+    targets.push({id:targetId,title:label,el:row});
+    return row;
+  }
+  addTocItem(toc,'chap','封面与前言','top',null);
+  CHAPTERS.forEach(function(ch){
+    var kids=el('div','toc-children');
+    var chRow=addTocItem(toc,'chap',ch.title,ch.id,kids);
+    ch.blocks.forEach(function(b){
+      var label=b.title||ch.title+' · 概览';
+      addTocItem(kids,'sec',label,b.id,null);
+    });
+  });
+  $('statusCount').textContent='共 '+CHAPTERS.length+' 章 / '+CHAPTERS.reduce(function(n,c){return n+c.blocks.length},0)+' 节';
+
+  /* ---------- 导航 ---------- */
+  function goto(id){
+    var node=id==='top'?content.querySelector('.doc'):document.getElementById(id);
+    if(!node)return;
+    node.scrollIntoView({behavior:'smooth',block:'start'});
+    current=targets.findIndex(function(t){return t.id===id});
+    updateNav();
+    $('statusPos').textContent='当前：'+(targets[current]?targets[current].title:'封面');
+  }
+  function setActive(id){
+    targets.forEach(function(t){t.el.classList.toggle('active',t.id===id)});
+  }
+  function updateNav(){
+    $('btnPrev').disabled=current<=0;
+    $('btnNext').disabled=current<0||current>=targets.length-1;
+  }
+  function step(delta){
+    var next=current+delta;
+    if(next<0)next=0;
+    if(next>=targets.length)next=targets.length-1;
+    goto(targets[next].id);setActive(targets[next].id);
+  }
+  $('btnPrev').onclick=function(){step(-1)};
+  $('btnNext').onclick=function(){step(1)};
+  $('btnHome').onclick=function(){goto('top');setActive('top');content.scrollTop=0};
+  $('btnPrint').onclick=function(){window.print()};
+  $('btnNew').onclick=function(){window.open(location.href,'_blank')};
+
+  /* ---------- 搜索 ---------- */
+  function switchTab(tab){
+    document.querySelectorAll('.toc-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+    $('tocPane').style.display=tab==='toc'?'block':'none';
+    $('searchPanel').classList.toggle('show',tab==='search');
+  }
+  document.querySelectorAll('.toc-tab').forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)}});
+  function doSearch(){
+    var q=search.value.trim().toLowerCase();
+    if(!q){$('searchResults').innerHTML='';$('searchSummary').textContent='输入关键词回车搜索';return}
+    switchTab('search');
+    var hits=[];
+    CHAPTERS.forEach(function(ch){
+      ch.blocks.forEach(function(b){
+        var hay=(ch.title+' '+b.title+' '+b.text).toLowerCase();
+        var idx=hay.indexOf(q);
+        if(idx>=0){
+          var snippet=b.text.slice(Math.max(0,idx-40),idx+110);
+          hits.push({id:b.id,title:ch.title+(b.title?' / '+b.title:''),snippet:snippet});
+        }
+      });
+    });
+    $('searchSummary').textContent='找到 '+hits.length+' 处与“'+search.value.trim()+'”相关';
+    var box=$('searchResults');box.innerHTML='';
+    if(!hits.length){box.appendChild(el('div','search-summary','未找到匹配内容'))}
+    hits.forEach(function(h){
+      var card=el('div','search-result');
+      card.appendChild(el('div','r-title',h.title));
+      var s=el('div','r-snippet');
+      s.innerHTML=h.snippet.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      card.appendChild(s);
+      card.onclick=function(){goto(h.id);setActive(h.id)};
+      box.appendChild(card);
+    });
+  }
+  search.addEventListener('input',doSearch);
+  $('searchClear').onclick=function(){search.value='';doSearch();search.focus()};
+
+  /* ---------- 主题 / 字号 ---------- */
+  var THEME_KEYS=['','sky','forest','midnight'];
+  var THEME_NAMES=['科技蓝','浅蓝色','松石绿','午夜黑'];
+  var themeIdx=Math.max(0,THEME_KEYS.indexOf(document.body.dataset.theme||''));
+  $('btnTheme').onclick=function(){
+    themeIdx=(themeIdx+1)%THEME_KEYS.length;
+    document.body.dataset.theme=THEME_KEYS[themeIdx];
+    $('btnTheme').title='当前：'+THEME_NAMES[themeIdx];
+  };
+  var fontIdx=0,FONTS=[13.5,15,17];
+  $('btnFont').onclick=function(){
+    fontIdx=(fontIdx+1)%FONTS.length;
+    document.querySelector('.doc').style.fontSize=FONTS[fontIdx]+'px';
+  };
+
+  /* ---------- 快捷键 ---------- */
+  document.addEventListener('keydown',function(e){
+    if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+    if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();step(1)}
+    if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();search.focus();search.select()}
+  });
+  /* 父窗口可通过 postMessage 指定主题：{type:'help-theme',theme:'sky'} */
+  window.addEventListener('message',function(e){
+    var d=e.data;
+    if(d&&d.type==='help-theme'&&THEME_KEYS.indexOf(d.theme)>=0){document.body.dataset.theme=d.theme}
+    if(d&&d.type==='help-goto'&&d.id){goto(d.id);setActive(d.id)}
+  });
+  updateNav();
+})();
+</script>
+</body>
+</html>

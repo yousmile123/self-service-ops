@@ -17,12 +17,15 @@ const map: Record<string, { text: string; cls: string }> = {
   partial: { text: '部分成功', cls: 'state-attention' },
   failed: { text: '失败', cls: 'state-abnormal' },
   aborted: { text: '已中止', cls: 'state-unreachable' },
+  skipped: { text: '已跳过', cls: 'state-unreachable' },
   normal: { text: '正常', cls: 'state-normal' },
   attention: { text: '关注', cls: 'state-attention' },
   abnormal: { text: '异常', cls: 'state-abnormal' },
   unreachable: { text: '不可达', cls: 'state-unreachable' },
   online: { text: '在线', cls: 'state-normal' },
-  offline: { text: '离线', cls: 'state-unreachable' },
+  offline: { text: '不可达', cls: 'state-unreachable' },
+  error: { text: '连接异常', cls: 'state-abnormal' },
+  unknown: { text: '未检测', cls: 'state-unreachable' },
 }
 const text = computed(() => map[props.status]?.text || props.status)
 const stateClass = computed(() => map[props.status]?.cls || '')

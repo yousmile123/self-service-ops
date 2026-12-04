@@ -105,7 +105,13 @@ def syntax_check(commands: list[str]) -> list[str]:
     return warnings
 
 
-DANGER_PATTERNS = re.compile(r"\b(save|reset|reboot|undo|delete|clear|format)\b", re.I)
+# 危险命令只收真正会打断业务/清空配置的动作。
+# save / undo 属于常规变更与回滚动作，模板几乎每条都带，不能算"危险"，
+# 否则每次下发都要用户勾一次授权，最后大家只会无脑勾选。
+DANGER_PATTERNS = re.compile(
+    r"\b(reboot|reset\s+(?:saved-configuration|current-configuration)|"
+    r"delete|format|shutdown|factory-default|clear\s+configuration)\b", re.I
+)
 
 
 def is_danger(commands: list[str]) -> list[str]:
@@ -114,16 +120,28 @@ def is_danger(commands: list[str]) -> list[str]:
 
 
 def make_rollback(commands: list[str], rollback_body: str, variables: dict) -> list[str]:
-    """生成回滚命令：优先用模板的结构化回滚正文，否则按命令生成 undo。"""
+    """生成回滚命令：优先用模板的结构化回滚正文，否则按命令生成 undo。
+
+    undo 不能无脑拼参数：`sysname SW-1` 的回滚是 `undo sysname`，
+    拼成 `undo sysname SW-1` 设备会直接报错，整台设备回滚失败。
+    """
     if rollback_body.strip():
         return render(rollback_body, variables)
+    # 回滚时以"不带参数的 undo"为准的命令关键字
+    no_arg = re.compile(r"^(sysname|hostname|stelnet server enable|telnet server enable|"
+                        r"ssh server enable|snmp-agent|info-center enable)\b", re.I)
+    skip = re.compile(r"^(return|quit|system-view|save|display|undo)\b", re.I)
     undos: list[str] = []
     for cmd in commands:
         c = cmd.strip()
-        if c.startswith("undo ") or c.startswith("#"):
+        if not c or skip.match(c):
             continue
-        # 简化：为配置类命令生成 undo 前缀
-        if re.match(r"(sysname|vlan|interface|ip route|stelnet|ntp|snmp|aip|aaa)", c, re.I):
+        if no_arg.match(c):
+            keyword = re.match(r"^(sysname|hostname|stelnet server enable|telnet server enable|"
+                               r"ssh server enable|snmp-agent|info-center enable)", c, re.I).group(1)
+            undos.append("undo " + keyword)
+            continue
+        if re.match(r"(vlan|interface|ip route|ntp|snmp|aaa|acl|local-user)", c, re.I):
             undos.append("undo " + c)
     return undos
 

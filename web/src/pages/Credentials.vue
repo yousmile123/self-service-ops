@@ -44,8 +44,8 @@
         <el-row :gutter="12">
           <el-col :span="16"><el-form-item label="目标设备管理 IP"><el-input v-model="testForm.host" placeholder="如 10.0.0.11" /></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="设备厂商">
-            <el-select v-model="testForm.vendor" style="width:100%">
-              <el-option label="华为 VRP" value="huawei" /><el-option label="华三 Comware" value="h3c" />
+            <el-select v-model="testForm.vendor" style="width:100%" filterable allow-create default-first-option placeholder="选择或输入自定义厂商">
+              <el-option label="华为" value="huawei" /><el-option label="H3C" value="h3c" />
             </el-select>
           </el-form-item></el-col>
         </el-row>

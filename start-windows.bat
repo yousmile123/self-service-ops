@@ -8,28 +8,27 @@ echo   Web UI: http://127.0.0.1:8000
 echo  ============================================================
 echo.
 
-REM ---- 1. Check Python ----
+REM ---- 1. Locate Python ----
+REM Priority: existing venv > system python on PATH.
+if exist ".venv\Scripts\python.exe" (
+    echo [INFO] Using existing virtual environment.
+    goto PY_READY
+)
 where python >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Python not found. Install Python 3.11+ and add to PATH.
     pause
     exit /b 1
 )
+echo [ERROR] Virtual environment missing. Run: python -m venv .venv
+pause
+exit /b 1
 
-REM ---- 2. Create venv ----
-if not exist ".venv\Scripts\python.exe" (
-    echo [1/4] Creating virtual environment...
-    python -m venv .venv
-    if errorlevel 1 (
-        echo [ERROR] Failed to create venv.
-        pause
-        exit /b 1
-    )
-) else (
-    echo [1/4] venv ready
-)
+:PY_READY
 
+REM ---- 2. venv ready (created during setup) ----
 set PY=.venv\Scripts\python.exe
+echo [1/4] venv ready
 
 REM ---- 3. Install deps ----
 echo [2/4] Installing dependencies...

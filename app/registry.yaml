@@ -5,70 +5,82 @@ capabilities:
     icon: Odometer
     route: /dashboard
     perm: view
+    min_role: observer
     order: 1
   - key: asset
     name: 资源管理
     icon: Monitor
     route: /assets
     perm: asset:view
+    min_role: observer
     order: 2
   - key: template
     name: 模板中心
     icon: Document
     route: /templates
     perm: template:view
+    min_role: observer
     order: 3
   - key: deploy
-    name: 作业中心
+    name: 配置下发
     icon: Operation
     route: /deploy
     perm: deploy:view
+    min_role: observer
     order: 4
   - key: inspect
     name: 巡检中心
     icon: Search
     route: /inspect
     perm: inspect:view
+    min_role: observer
     order: 5
   - key: compliance
     name: 合规基线
     icon: CircleCheck
     route: /compliance
     perm: compliance:view
+    min_role: observer
     order: 6
   - key: backup
     name: 备份中心
     icon: Files
     route: /backup
     perm: backup:view
+    min_role: observer
     order: 7
   - key: ztp
     name: 快速开局
     icon: Promotion
     route: /ztp
     perm: ztp:view
+    min_role: observer
     order: 8
   - key: topo
     name: 拓扑
     icon: Share
     route: /topo
     perm: topo:view
+    min_role: observer
     order: 9
   - key: audit
     name: 审计
     icon: Tickets
     route: /audit
     perm: audit:view
+    min_role: observer
     order: 10
   - key: cred
     name: 凭证管理
     icon: Key
     route: /credentials
     perm: cred:view
+    min_role: operator
     order: 11
   - key: system
     name: 系统设置
     icon: Setting
     route: /system
     perm: admin
+    min_role: admin
     order: 12

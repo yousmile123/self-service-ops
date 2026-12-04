@@ -1,4 +1,4 @@
-"""批量下发与作业中心：作业主表、子项、行级日志、配置快照、变更集。"""
+"""批量下发（配置下发）：作业主表、子项、行级日志、配置快照、变更集。"""
 from __future__ import annotations
 
 from sqlalchemy import JSON, String, Integer, Text, BigInteger
@@ -22,6 +22,7 @@ class Job(Base, IDMixin, TimeMixin):
     concurrency: Mapped[int] = mapped_column(Integer, default=5)
     danger_enabled: Mapped[bool] = mapped_column(default=False)
     confirm_token: Mapped[str] = mapped_column(String(64), default="")
+    confirm_expire_at: Mapped[str] = mapped_column(String(32), default="")  # 确认令牌过期时间
     mode: Mapped[str] = mapped_column(String(16), default="gray")  # gray/full
     variables: Mapped[dict] = mapped_column(JSON, default=dict)  # 本次变量快照
     summary: Mapped[dict] = mapped_column(JSON, default=dict)  # 变更摘要统计

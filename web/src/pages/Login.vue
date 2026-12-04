@@ -1,7 +1,7 @@
 <template>
   <div class="login-page">
     <div class="login-box">
-      <h1>自助运维平台</h1>
+      <h1>自助运维助手</h1>
       <div class="sub">面向网络设备的变更与巡检操作台</div>
       <el-form @submit.prevent="doLogin" label-position="top">
         <el-form-item label="用户名">

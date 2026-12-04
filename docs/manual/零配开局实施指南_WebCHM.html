@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零配开局（ZTP）实施指南 · Web CHM</title>
+<style>
+:root{
+  --primary:#1668DC; --primary-dark:#0E4FA8; --nav-bg:#0B1F3A; --nav-text:#C7D5E8;
+  --nav-hover:#1B3B63; --bg:#FFFFFF; --bg-soft:#F4F6FA; --border:#E5E8EF;
+  --text:#1F2733; --sub:#6B7280; --code-bg:#151B26; --code-text:#C9D5E4;
+  --mark:#FFF1A8; --toc-w:290px;
+}
+html[data-theme="sky"]{--primary:#2A9CE0;--primary-dark:#1B7EBC;--nav-bg:#EAF4FB;--nav-text:#315C79;
+  --nav-hover:#CFE7F6;--bg:#FFFFFF;--bg-soft:#F2F8FC;--border:#D9E9F3;--text:#1E3342;--sub:#6B8494;
+  --code-bg:#13293A;--code-text:#D7E9F5;}
+html[data-theme="forest"]{--primary:#17957A;--primary-dark:#10745E;--nav-bg:#12332C;--nav-text:#C3DED6;
+  --nav-hover:#245A4C;--bg:#FFFFFF;--bg-soft:#F1F7F4;--border:#DCEAE3;--text:#1E3029;--sub:#6B8279;
+  --code-bg:#112821;--code-text:#CFE6DC;}
+html[data-theme="midnight"]{--primary:#4FA3FF;--primary-dark:#2E86E0;--nav-bg:#0F141B;--nav-text:#9FB0C4;
+  --nav-hover:#232D3A;--bg:#1A212B;--bg-soft:#141A22;--border:#2C3644;--text:#DCE5F0;--sub:#8FA0B4;
+  --code-bg:#0C1117;--code-text:#B8C7D9;--mark:#6B5A11;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:13.5px;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button{font-family:inherit;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--bg);
+  color:var(--text);border-radius:3px;padding:5px 11px;line-height:1.4}
+button:hover{border-color:var(--primary);color:var(--primary)}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+input{font-family:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--border);border-radius:3px;
+  background:var(--bg);color:var(--text);outline:none}
+input:focus{border-color:var(--primary)}
+
+/* 顶栏 */
+.chm-top{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:8px;padding:0 14px;
+  background:var(--bg);border-bottom:1px solid var(--border)}
+.chm-logo{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;margin-right:6px;white-space:nowrap}
+.chm-logo .gem{color:var(--primary);font-size:16px}
+.chm-ver{font-size:11px;color:var(--sub);border:1px solid var(--border);border-radius:9px;padding:1px 7px}
+.chm-top .spacer{flex:1}
+.chm-search{width:210px;position:relative}
+.chm-search input{width:100%;padding-right:24px}
+.chm-search .clear{position:absolute;right:6px;top:5px;border:0;background:transparent;color:var(--sub);padding:0 3px;font-size:14px}
+
+/* 主体 */
+.chm-body{flex:1;display:flex;min-height:0}
+.chm-toc{width:var(--toc-w);flex:0 0 var(--toc-w);background:var(--bg-soft);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;min-height:0}
+.toc-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg)}
+.toc-tab{flex:1;text-align:center;padding:9px 0;border:0;border-bottom:2px solid transparent;background:transparent;
+  color:var(--sub);font-size:12px}
+.toc-tab.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.toc-pane{flex:1;overflow:auto;padding:6px 0 20px}
+.toc-item{display:flex;align-items:center;gap:5px;padding:6px 12px;cursor:pointer;color:var(--text);
+  border-left:3px solid transparent;line-height:1.35}
+.toc-item:hover{background:var(--nav-hover);color:var(--primary)}
+.toc-item.active{background:rgba(22,104,220,.10);border-left-color:var(--primary);color:var(--primary);font-weight:600}
+.toc-item .arrow{width:12px;flex:0 0 12px;text-align:center;color:var(--sub);transition:transform .12s;user-select:none}
+.toc-item .arrow.open{transform:rotate(90deg)}
+.toc-item .txt{flex:1;min-width:0}
+.toc-item.chap{font-weight:600;font-size:13px;margin-top:2px}
+.toc-item.sec{padding-left:30px;font-size:12px;color:var(--sub)}
+.toc-children{display:none}
+.toc-children.show{display:block}
+.search-panel{display:none;padding:10px 12px}
+.search-panel.show{display:block}
+.search-summary{font-size:11px;color:var(--sub);margin:4px 0 10px}
+.search-result{padding:8px 9px;border:1px solid var(--border);border-radius:3px;margin-bottom:6px;cursor:pointer;background:var(--bg)}
+.search-result:hover{border-color:var(--primary)}
+.search-result .r-title{font-weight:600;font-size:12px;margin-bottom:3px}
+.search-result .r-snippet{font-size:11px;color:var(--sub);line-height:1.5;word-break:break-all}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+
+/* 内容 */
+.chm-content{flex:1;overflow:auto;background:var(--bg);padding:0 0 60px}
+.doc{max-width:980px;margin:0 auto;padding:30px 46px 80px;line-height:1.8}
+.doc h1{font-size:26px;color:var(--primary);border-bottom:3px solid var(--primary);padding-bottom:12px;margin:0 0 6px}
+.doc .meta{color:var(--sub);font-size:12px;margin-bottom:22px}
+.doc h2{font-size:19px;color:var(--primary-dark);border-left:4px solid var(--primary);padding-left:10px;
+  margin:34px 0 14px;scroll-margin-top:14px}
+.doc h3{font-size:15px;color:var(--text);margin:22px 0 8px;scroll-margin-top:14px;
+  border-bottom:1px dashed var(--border);padding-bottom:5px}
+.doc p{margin:9px 0}
+.doc strong{color:var(--primary-dark)}
+.doc a{color:var(--primary)}
+.doc table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;page-break-inside:avoid}
+.doc th{background:var(--primary);color:#fff;text-align:left;padding:8px 11px;border:1px solid var(--primary)}
+.doc td{border:1px solid var(--border);padding:7px 11px;vertical-align:top}
+.doc tr:nth-child(even) td{background:var(--bg-soft)}
+.doc code{font-family:Consolas,"Courier New",monospace;background:var(--bg-soft);border:1px solid var(--border);
+  border-radius:3px;padding:1px 5px;font-size:12px;color:#B42318}
+.doc pre{background:var(--code-bg);color:var(--code-text);padding:14px 17px;border-radius:6px;overflow:auto;
+  line-height:1.6;margin:14px 0}
+.doc pre code{background:transparent;border:0;color:inherit;padding:0}
+.doc ul,.doc ol{padding-left:24px;margin:9px 0}
+.doc li{margin:5px 0}
+.doc hr{border:0;border-top:1px solid var(--border);margin:26px 0}
+.doc blockquote{border-left:3px solid var(--primary);background:var(--bg-soft);margin:12px 0;padding:9px 15px;
+  color:var(--sub);border-radius:0 4px 4px 0}
+.doc .footer-note{margin-top:50px;padding-top:14px;border-top:1px solid var(--border);color:var(--sub);font-size:11px;text-align:center}
+
+/* 底栏 */
+.chm-status{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:14px;padding:0 14px;
+  background:var(--bg-soft);border-top:1px solid var(--border);font-size:11px;color:var(--sub)}
+.chm-status .spacer{flex:1}
+.chm-status .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);display:inline-block;margin-right:5px}
+
+/* 窄屏：目录抽屉化 */
+@media(max-width:820px){
+  :root{--toc-w:230px}
+  .doc{padding:22px 20px 60px}
+  .chm-search{width:140px}
+}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  .chm-top,.chm-toc,.chm-status{display:none!important}
+  .chm-body{display:block}
+  .chm-content{overflow:visible;padding:0}
+  .doc{max-width:none;padding:0;color:#000}
+  .doc h2,.doc h3,.doc strong,.doc a{color:#000}
+  .doc pre{background:#F4F4F4;color:#222;border:1px solid #ccc}
+}
+</style>
+</head>
+<body data-theme="ocean">
+<div class="chm-top">
+  <div class="chm-logo"><span class="gem">◆</span>零配开局（ZTP）实施指南 <span class="chm-ver">v0.1.0 · Web CHM</span></div>
+  <button id="btnPrev" title="上一篇 (Alt+←)">← 上篇</button>
+  <button id="btnNext" title="下一篇 (Alt+→)">下篇 →</button>
+  <button id="btnHome" title="回到目录首页">首页</button>
+  <span class="spacer"></span>
+  <div class="chm-search"><input id="search" type="search" placeholder="搜索手册（标题 / 正文）…" autocomplete="off"><button class="clear" id="searchClear" title="清除">×</button></div>
+  <button id="btnTheme" title="切换配色">◐ 主题</button>
+  <button id="btnFont" title="切换字号">A+ 字号</button>
+  <button id="btnPrint" title="打印 / 另存 PDF">🖨 打印</button>
+  <button id="btnNew" title="在新窗口打开">↗ 新窗口</button>
+</div>
+<div class="chm-body">
+  <aside class="chm-toc">
+    <div class="toc-tabs">
+      <button class="toc-tab active" data-tab="toc">目录</button>
+      <button class="toc-tab" data-tab="search">搜索</button>
+    </div>
+    <div id="tocPane" class="toc-pane"><div id="toc"></div></div>
+    <div id="searchPanel" class="search-panel">
+      <div class="search-summary" id="searchSummary">输入关键词回车搜索</div>
+      <div id="searchResults"></div>
+    </div>
+  </aside>
+  <main class="chm-content" id="content">
+    <article class="doc">
+      <h1>零配开局（ZTP）实施指南</h1>
+      <div class="meta">版本 v1.0 ｜ 适用：自助运维助手 v0.1.0 ｜ 更新：2026-12-04</div>
+      <blockquote>
+<p>这是一份面向现场落地的独立指南，只讲一件事：<strong>一台没配置的设备，怎么通过平台变成可纳管、可批量下发的设备</strong>。内容全部按真实设备与生产部署要求编写。</p>
+</blockquote>
+<hr />
+      <section class="chapter" id="ch-01"><h2>0. 先记住三句话</h2>
+<div id="ch-01-01">
+<ol>
+<li><strong>DHCP 只负责把设备引到平台</strong>，不是把配置直接塞给设备。</li>
+<li><strong>配置是平台按规则渲染好、经 HTTP 交给设备的</strong>；平台不主动连未配置设备。</li>
+<li><strong>开局成功 ≠ 已纳管</strong>。必须再把设备录入资源管理并绑定 SSH 凭证，才能批量下发业务配置。</li>
+</ol>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-02"><h2>1. 端到端链路（八步）</h2>
+<div id="ch-02-01">
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>动作</th>
+<th>执行方</th>
+<th>平台侧页面/接口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>准备开局模板（主机名、管理 VLAN、SSH、NTP、SNMP）</td>
+<td>运维</td>
+<td>模板中心·配置下发分组</td>
+</tr>
+<tr>
+<td>②</td>
+<td>建开局规则：序列号/MAC/型号 → 模板 + 变量组 + 优先级</td>
+<td>运维</td>
+<td>快速开局→开局规则与回连</td>
+</tr>
+<tr>
+<td>③</td>
+<td>生成 DHCP 服务端配置并部署到现场 DHCP 服务器</td>
+<td>运维</td>
+<td>快速开局→DHCP 引导配置</td>
+</tr>
+<tr>
+<td>④</td>
+<td>生成设备侧引导脚本，放现场文件服务器或设备本地</td>
+<td>运维</td>
+<td>快速开局→设备侧引导脚本</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>新设备上电，DHCP 拿到 IP + Option 66/67/43</td>
+<td>设备 + 现场 DHCP</td>
+<td>—</td>
+</tr>
+<tr>
+<td>⑥</td>
+<td>设备执行引导脚本，回连上报序列号/MAC/型号</td>
+<td>设备</td>
+<td><code>POST /api/ztp/bootstrap</code></td>
+</tr>
+<tr>
+<td>⑦</td>
+<td>平台匹配规则 → 签发令牌 → 设备拉取渲染后的配置并写入启动配置</td>
+<td>平台 + 设备</td>
+<td><code>GET /api/ztp/bootstrap/{token}/config</code></td>
+</tr>
+<tr>
+<td>⑧</td>
+<td>把设备录入资源管理、绑定 SSH 凭证 → 纳管 → 作业中心批量下发</td>
+<td>运维</td>
+<td>资源管理 / 作业中心</td>
+</tr>
+</tbody>
+</table>
+<p><strong>网络方向</strong>：开局阶段是「设备 → 平台」的回连；纳管之后才是「平台 → 设备」的 SSH 主动连接。</p>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-03"><h2>2. 开局前必须确认的条件</h2>
+<div id="ch-03-01">
+
+</div>
+<div id="ch-03-02">
+<h3>2.1 网络与服务</h3>
+<ul>
+<li>现场已有 <strong>DHCP 服务器</strong>（ISC / Windows Server / dnsmasq 三选一），可下发 Option 66/67/43。</li>
+<li>现场已有 <strong>文件服务器</strong>（HTTP / TFTP / FTP），存放引导脚本和中间配置文件。</li>
+<li>新设备所在网段与平台 HTTP 端口（默认 8000）<strong>路由可达</strong>，且防火墙放行。</li>
+<li>平台已用正式地址访问（把模板/脚本里的 <code>platform_url</code> 从 <code>127.0.0.1</code> 改成实际 IP）。</li>
+</ul>
+</div>
+<div id="ch-03-03">
+<h3>2.2 设备侧</h3>
+<ul>
+<li>设备支持 DHCP 获取地址，并能按 Option 66/67 找到并执行引导脚本/中间文件。</li>
+<li>设备能运行以下之一：Python 3 脚本（通用 CPE/网关/智能网卡）、华为 VRP CLI、H3C Comware CLI。</li>
+<li>纳管阶段：设备 SSH 服务可开启、账号密码可用、22 端口可达。</li>
+</ul>
+</div>
+<div id="ch-03-04">
+<h3>2.3 平台侧</h3>
+<ul>
+<li>已建好开局模板（可用内置「交换机开局基础配置」「安全设备快速开局」改造）。</li>
+<li>已建好开局规则并绑定模板 ID。</li>
+<li>已确认模板里的默认口令已改成现场强密码。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-04"><h2>3. 平台支持矩阵（先看能不能用）</h2>
+<div id="ch-04-01">
+<table>
+<thead>
+<tr>
+<th>目标设备</th>
+<th>开局方式</th>
+<th>必需协议/条件</th>
+<th>NETCONF</th>
+<th>支持度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用 CPE / 网关 / 智能网卡（能跑 Python 3）</td>
+<td>Python 引导脚本回连 HTTP 拉配置</td>
+<td>DHCP + HTTP(S) + 可执行脚本</td>
+<td>不需要</td>
+<td>✅ 完整自动链路</td>
+</tr>
+<tr>
+<td>华为交换机/路由器（VRP）</td>
+<td>中间文件方式：Option 66 指文件服务器、67 指 <code>.ini</code>/<code>.cfg</code>；或手工执行 CLI 片段</td>
+<td>DHCP + TFTP/FTP 或 HTTP 文件服务</td>
+<td>不需要</td>
+<td>⚠️ 平台出脚本/DHCP 文本，文件服务与中间文件现场自备</td>
+</tr>
+<tr>
+<td>H3C 交换机/路由器（Comware）</td>
+<td>同上，Option 43 常需携带引导 URL</td>
+<td>DHCP + TFTP/FTP</td>
+<td>不需要</td>
+<td>⚠️ 同上，子选项编号按机型手册核对</td>
+</tr>
+<tr>
+<td>防火墙 / 安全设备</td>
+<td>「安全设备快速开局」模板回连拉取</td>
+<td>DHCP + HTTP(S) + 设备支持脚本</td>
+<td>不需要</td>
+<td>⚠️ 模板/规则通用，设备侧脚本按厂商定制</td>
+</tr>
+<tr>
+<td>其他品牌（锐捷、思科等）</td>
+<td>需自写脚本与模板</td>
+<td>视设备而定</td>
+<td>不需要</td>
+<td>❌ 内置驱动不覆盖，需定制</td>
+</tr>
+</tbody>
+</table>
+<p><strong>协议结论</strong></p>
+<ul>
+<li><strong>不需要 NETCONF</strong>。平台设备驱动只有 SSH CLI（asyncssh，默认 22）和 Mock 两种，无 NETCONF 驱动；开局链路全程不用 NETCONF。</li>
+<li><strong>开局最低要求</strong>：DHCP + 能拿到并执行引导脚本/中间文件 + 能访问平台 HTTP。</li>
+<li><strong>纳管最低要求</strong>：SSH 可达、账号密码有效（作业/巡检/备份/自动采集全走 SSH CLI）。</li>
+<li><strong>SNMP / LLDP</strong>：SNMP 仅作为配置命令下发，平台不通过 SNMP 采集；拓扑的 LLDP 邻居是简化模拟。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-05"><h2>4. 落地步骤（照着做）</h2>
+<div id="ch-05-01">
+
+</div>
+<div id="ch-05-02">
+<h3>4.1 准备开局模板</h3>
+<p>模板中心 → 配置下发分组 → 用「交换机开局基础配置」改造。要点：</p>
+<ul>
+<li>变量用 Jinja2 语法：<code>{{ hostname }}</code>、<code>{{ vlan_id | default(10) }}</code>。</li>
+<li>所有可选变量都带 <code>default(...)</code>，避免回连时变量缺失导致渲染失败。</li>
+<li>基础可达配置与业务配置分开：开局模板只做主机名、管理 VLAN、SSH、NTP、SNMP。</li>
+<li>把内置 <code>ztpadmin / Admin@123456</code> 改为现场强密码。</li>
+</ul>
+<p>平台内置两份可直接使用：<code>接入交换机快速开局（华为）</code>、<code>安全设备快速开局（华为）</code>。</p>
+</div>
+<div id="ch-05-03">
+<h3>4.2 建开局规则</h3>
+<p>快速开局 → 开局规则与回连 → 新增开局规则：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>规则名称</td>
+<td>便于识别，如「接入交换机自动开局」</td>
+</tr>
+<tr>
+<td>匹配方式</td>
+<td>序列号前缀 / MAC 段 / 型号 / 上联端口</td>
+</tr>
+<tr>
+<td>匹配值</td>
+<td>如序列号前缀 <code>210235A</code></td>
+</tr>
+<tr>
+<td>套用模板 ID</td>
+<td>模板中心里对应模板的 ID</td>
+</tr>
+<tr>
+<td>优先级</td>
+<td>升序匹配，数字越小越优先</td>
+</tr>
+<tr>
+<td>启用</td>
+<td>仅启用的规则参与匹配</td>
+</tr>
+</tbody>
+</table>
+<p>平台预置规则「接入交换机自动开局」（前缀 <code>210235A</code> → 基础开局模板）。</p>
+</div>
+<div id="ch-05-04">
+<h3>4.3 生成并部署 DHCP 配置</h3>
+<p>快速开局 → DHCP 引导配置，填写：平台引导地址（Option 43）、服务器地址（Option 66）、网段/掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数；选格式（ISC / Windows PS / dnsmasq），生成预览并下载。</p>
+<ul>
+<li>部署到现场 DHCP 服务器（ISC 为 <code>/etc/dhcp/dhcpd.conf</code>，dnsmasq 为 <code>/etc/dnsmasq.d/ztp.conf</code>，Windows 以管理员运行 PowerShell）。</li>
+<li>重启 DHCP 服务使其生效。</li>
+<li>生成的配置含 Option 66/67/43、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。</li>
+<li>Option 43 厂商子选项编号、引导文件名按设备厂商手册核对。</li>
+</ul>
+</div>
+<div id="ch-05-05">
+<h3>4.4 生成并放置设备侧脚本</h3>
+<p>快速开局 → 设备侧引导脚本，选目标：</p>
+<ul>
+<li><strong>通用 Python</strong>：放文件服务器，Option 67 指向其路径；脚本回连 <code>/api/ztp/bootstrap</code> 拉配置写到 <code>/tmp/startup.cfg</code>。序列号默认读 DMI，交换机通常没有，需要设 <code>ZTP_SERIAL</code> 环境变量或修改 <code>get_identity()</code>。</li>
+<li><strong>华为 CLI / H3C CLI</strong>：生成的是命令片段，含 DHCP 取地址、从文件服务器拉 <code>startup.cfg</code>、设为下次启动配置、重启。按机型核对命令后使用。</li>
+</ul>
+</div>
+<div id="ch-05-06">
+<h3>4.5 联调验证（可选）</h3>
+<p>在「开局规则与回连」右侧填序列号/MAC/型号，点「手工回连验证」：</p>
+<ul>
+<li>匹配成功 → 返回令牌和 <code>config_url</code> → 点「预览拉取的配置」核对渲染结果。</li>
+<li>未匹配 → 检查规则是否启用、匹配值是否一致。</li>
+<li>「引导记录」Tab 可看每次回连的状态与来源 IP。</li>
+</ul>
+<blockquote>
+<p>注意：这一步只验证"规则匹配 + 配置渲染"，不代表设备已真正开局成功。</p>
+</blockquote>
+</div>
+<div id="ch-05-07">
+<h3>4.6 纳管与批量下发</h3>
+<ol>
+<li>设备开局完成后，资源管理 → 新增设备（或 Excel 批量导入），填入开局后的管理 IP 与 SSH 账号密码。</li>
+<li>保存后平台自动采集型号/版本/序列号；失败可点「重新采集」。设备状态变「已纳管」。</li>
+<li>作业中心 → 发起下发 → 按分组/逐台选设备 → 选模板 → 配变量 → 预演确认 → 执行。</li>
+<li>需要时做巡检、备份、合规比对；结果可在平台导出。</li>
+</ol>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-06"><h2>5. 限制清单（上线前必读）</h2>
+<div id="ch-06-01">
+<ol>
+<li><strong>不自动纳管</strong>：开局成功不会自动写入资产台账，必须手工/Excel 录入设备。</li>
+<li><strong>不主动开局</strong>：平台不连接未配置设备；开局阶段是设备回连平台。</li>
+<li><strong>不托管基础设施</strong>：DHCP 服务器、文件服务器都需现场自建自维。</li>
+<li><strong>品牌范围</strong>：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制。</li>
+<li><strong>免登录端点</strong>：<code>/api/ztp/bootstrap</code> 与令牌拉取端点按设备侧免登录设计，上线前必须叠加请求签名、MAC/序列号白名单、速率限制；联调后把监听地址从 <code>0.0.0.0</code> 收回 <code>127.0.0.1</code> 或加防火墙白名单。</li>
+<li><strong>令牌机制</strong>：当前只记录拉取状态，不校验一次性与过期时间；生产需补 StrongToken + 过期。</li>
+<li><strong>默认口令</strong>：开局模板 <code>ztpadmin / Admin@123456</code> 为演示值，生产必须替换。</li>
+<li><strong>机型差异</strong>：Option 43 子选项编号、引导文件名、保存配置命令各厂商不同，生成后必须按设备手册逐项核对。</li>
+<li><strong>配置体积</strong>：超长配置在 Excel 导出中会截断，完整内容以平台查看或单文件下载为准。</li>
+</ol>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-07"><h2>6. 验收清单</h2>
+<div id="ch-07-01">
+<ul>
+<li>[ ] DHCP 服务器已部署并生效，Option 66/67/43 指向正确地址。</li>
+<li>[ ] 新设备 DHCP 拿到 IP，且能访问平台 HTTP 端口。</li>
+<li>[ ] 平台「引导记录」出现该设备的「已匹配」与「已拉取配置」记录。</li>
+<li>[ ] 设备启动配置已写入并重启，SSH 账号可用。</li>
+<li>[ ] 设备已录入资源管理，型号/版本/序列号已采集，状态「已纳管」。</li>
+<li>[ ] 作业中心已对设备成功下发一条测试配置并审计留痕。</li>
+<li>[ ] 免登录端点已加签名/白名单/限流，默认口令已改，监听地址已收紧。</li>
+</ul>
+<hr />
+</div>
+</section>
+<section class="chapter" id="ch-08"><h2>7. 接口速查</h2>
+<div id="ch-08-01">
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>用途</th>
+<th>鉴权</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET/POST /api/ztp/rules</code></td>
+<td>开局规则列表 / 新建</td>
+<td>读 observer / 写 admin</td>
+</tr>
+<tr>
+<td><code>DELETE /api/ztp/rules/{id}</code></td>
+<td>删除规则</td>
+<td>admin</td>
+</tr>
+<tr>
+<td><code>POST /api/ztp/bootstrap</code></td>
+<td>设备回连上报身份、签发令牌</td>
+<td>免登录（生产需加固）</td>
+</tr>
+<tr>
+<td><code>GET /api/ztp/bootstrap/{token}/config</code></td>
+<td>拉取渲染后的配置</td>
+<td>令牌</td>
+</tr>
+<tr>
+<td><code>GET /api/ztp/bootstraps</code></td>
+<td>引导记录</td>
+<td>observer</td>
+</tr>
+<tr>
+<td><code>POST /api/ztp/dhcp/render</code></td>
+<td>生成 DHCP 配置预览</td>
+<td>observer</td>
+</tr>
+<tr>
+<td><code>GET /api/ztp/dhcp/download</code></td>
+<td>下载 DHCP 配置</td>
+<td>observer</td>
+</tr>
+<tr>
+<td><code>GET /api/ztp/dhcp/script</code></td>
+<td>生成设备侧脚本</td>
+<td>observer</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>本指南基于平台代码事实编写，界面文案与按钮名称以实际版本为准。</em></p>
+</div>
+</section>
+      <div class="footer-note">本手册由平台代码事实梳理生成 · Web CHM 离线版 · 界面文案以实际版本为准</div>
+    </article>
+  </main>
+</div>
+<div class="chm-status">
+  <span><i class="dot"></i><span id="statusPos">就绪</span></span>
+  <span id="statusCount"></span>
+  <span class="spacer"></span>
+  <span>Alt+← / Alt+→ 翻页 ｜ Ctrl+F 搜索 ｜ Ctrl+P 打印</span>
+</div>
+<script id="manualData" type="application/json">{"chapters": [{"title": "0. 先记住三句话", "blocks": [{"title": "", "id": "ch-01-01", "html": "<ol>\n<li><strong>DHCP 只负责把设备引到平台<\/strong>，不是把配置直接塞给设备。<\/li>\n<li><strong>配置是平台按规则渲染好、经 HTTP 交给设备的<\/strong>；平台不主动连未配置设备。<\/li>\n<li><strong>开局成功 ≠ 已纳管<\/strong>。必须再把设备录入资源管理并绑定 SSH 凭证，才能批量下发业务配置。<\/li>\n<\/ol>\n<hr />", "text": "DHCP 只负责把设备引到平台 ，不是把配置直接塞给设备。 配置是平台按规则渲染好、经 HTTP 交给设备的 ；平台不主动连未配置设备。 开局成功 ≠ 已纳管 。必须再把设备录入资源管理并绑定 SSH 凭证，才能批量下发业务配置。"}], "id": "ch-01"}, {"title": "1. 端到端链路（八步）", "blocks": [{"title": "", "id": "ch-02-01", "html": "<table>\n<thead>\n<tr>\n<th>步骤<\/th>\n<th>动作<\/th>\n<th>执行方<\/th>\n<th>平台侧页面/接口<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>①<\/td>\n<td>准备开局模板（主机名、管理 VLAN、SSH、NTP、SNMP）<\/td>\n<td>运维<\/td>\n<td>模板中心·配置下发分组<\/td>\n<\/tr>\n<tr>\n<td>②<\/td>\n<td>建开局规则：序列号/MAC/型号 → 模板 + 变量组 + 优先级<\/td>\n<td>运维<\/td>\n<td>快速开局→开局规则与回连<\/td>\n<\/tr>\n<tr>\n<td>③<\/td>\n<td>生成 DHCP 服务端配置并部署到现场 DHCP 服务器<\/td>\n<td>运维<\/td>\n<td>快速开局→DHCP 引导配置<\/td>\n<\/tr>\n<tr>\n<td>④<\/td>\n<td>生成设备侧引导脚本，放现场文件服务器或设备本地<\/td>\n<td>运维<\/td>\n<td>快速开局→设备侧引导脚本<\/td>\n<\/tr>\n<tr>\n<td>⑤<\/td>\n<td>新设备上电，DHCP 拿到 IP + Option 66/67/43<\/td>\n<td>设备 + 现场 DHCP<\/td>\n<td>—<\/td>\n<\/tr>\n<tr>\n<td>⑥<\/td>\n<td>设备执行引导脚本，回连上报序列号/MAC/型号<\/td>\n<td>设备<\/td>\n<td><code>POST /api/ztp/bootstrap<\/code><\/td>\n<\/tr>\n<tr>\n<td>⑦<\/td>\n<td>平台匹配规则 → 签发令牌 → 设备拉取渲染后的配置并写入启动配置<\/td>\n<td>平台 + 设备<\/td>\n<td><code>GET /api/ztp/bootstrap/{token}/config<\/code><\/td>\n<\/tr>\n<tr>\n<td>⑧<\/td>\n<td>把设备录入资源管理、绑定 SSH 凭证 → 纳管 → 作业中心批量下发<\/td>\n<td>运维<\/td>\n<td>资源管理 / 作业中心<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>网络方向<\/strong>：开局阶段是「设备 → 平台」的回连；纳管之后才是「平台 → 设备」的 SSH 主动连接。<\/p>\n<hr />", "text": "步骤 动作 执行方 平台侧页面/接口 ① 准备开局模板（主机名、管理 VLAN、SSH、NTP、SNMP） 运维 模板中心·配置下发分组 ② 建开局规则：序列号/MAC/型号 → 模板 + 变量组 + 优先级 运维 快速开局→开局规则与回连 ③ 生成 DHCP 服务端配置并部署到现场 DHCP 服务器 运维 快速开局→DHCP 引导配置 ④ 生成设备侧引导脚本，放现场文件服务器或设备本地 运维 快速开局→设备侧引导脚本 ⑤ 新设备上电，DHCP 拿到 IP + Option 66/67/43 设备 + 现场 DHCP — ⑥ 设备执行引导脚本，回连上报序列号/MAC/型号 设备 POST /api/ztp/bootstrap ⑦ 平台匹配规则 → 签发令牌 → 设备拉取渲染后的配置并写入启动配置 平台 + 设备 GET /api/ztp/bootstrap/{token}/config ⑧ 把设备录入资源管理、绑定 SSH 凭证 → 纳管 → 作业中心批量下发 运维 资源管理 / 作业中心 网络方向 ：开局阶段是「设备 → 平台」的回连；纳管之后才是「平台 → 设备」的 SSH 主动连接。"}], "id": "ch-02"}, {"title": "2. 开局前必须确认的条件", "blocks": [{"title": "", "id": "ch-03-01", "html": "", "text": ""}, {"title": "2.1 网络与服务", "id": "ch-03-02", "html": "<ul>\n<li>现场已有 <strong>DHCP 服务器<\/strong>（ISC / Windows Server / dnsmasq 三选一），可下发 Option 66/67/43。<\/li>\n<li>现场已有 <strong>文件服务器<\/strong>（HTTP / TFTP / FTP），存放引导脚本和中间配置文件。<\/li>\n<li>新设备所在网段与平台 HTTP 端口（默认 8000）<strong>路由可达<\/strong>，且防火墙放行。<\/li>\n<li>平台已用正式地址访问（把模板/脚本里的 <code>platform_url<\/code> 从 <code>127.0.0.1<\/code> 改成实际 IP）。<\/li>\n<\/ul>", "text": "现场已有 DHCP 服务器 （ISC / Windows Server / dnsmasq 三选一），可下发 Option 66/67/43。 现场已有 文件服务器 （HTTP / TFTP / FTP），存放引导脚本和中间配置文件。 新设备所在网段与平台 HTTP 端口（默认 8000） 路由可达 ，且防火墙放行。 平台已用正式地址访问（把模板/脚本里的 platform_url 从 127.0.0.1 改成实际 IP）。"}, {"title": "2.2 设备侧", "id": "ch-03-03", "html": "<ul>\n<li>设备支持 DHCP 获取地址，并能按 Option 66/67 找到并执行引导脚本/中间文件。<\/li>\n<li>设备能运行以下之一：Python 3 脚本（通用 CPE/网关/智能网卡）、华为 VRP CLI、H3C Comware CLI。<\/li>\n<li>纳管阶段：设备 SSH 服务可开启、账号密码可用、22 端口可达。<\/li>\n<\/ul>", "text": "设备支持 DHCP 获取地址，并能按 Option 66/67 找到并执行引导脚本/中间文件。 设备能运行以下之一：Python 3 脚本（通用 CPE/网关/智能网卡）、华为 VRP CLI、H3C Comware CLI。 纳管阶段：设备 SSH 服务可开启、账号密码可用、22 端口可达。"}, {"title": "2.3 平台侧", "id": "ch-03-04", "html": "<ul>\n<li>已建好开局模板（可用内置「交换机开局基础配置」「安全设备快速开局」改造）。<\/li>\n<li>已建好开局规则并绑定模板 ID。<\/li>\n<li>已确认模板里的默认口令已改成现场强密码。<\/li>\n<\/ul>\n<hr />", "text": "已建好开局模板（可用内置「交换机开局基础配置」「安全设备快速开局」改造）。 已建好开局规则并绑定模板 ID。 已确认模板里的默认口令已改成现场强密码。"}], "id": "ch-03"}, {"title": "3. 平台支持矩阵（先看能不能用）", "blocks": [{"title": "", "id": "ch-04-01", "html": "<table>\n<thead>\n<tr>\n<th>目标设备<\/th>\n<th>开局方式<\/th>\n<th>必需协议/条件<\/th>\n<th>NETCONF<\/th>\n<th>支持度<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>通用 CPE / 网关 / 智能网卡（能跑 Python 3）<\/td>\n<td>Python 引导脚本回连 HTTP 拉配置<\/td>\n<td>DHCP + HTTP(S) + 可执行脚本<\/td>\n<td>不需要<\/td>\n<td>✅ 完整自动链路<\/td>\n<\/tr>\n<tr>\n<td>华为交换机/路由器（VRP）<\/td>\n<td>中间文件方式：Option 66 指文件服务器、67 指 <code>.ini<\/code>/<code>.cfg<\/code>；或手工执行 CLI 片段<\/td>\n<td>DHCP + TFTP/FTP 或 HTTP 文件服务<\/td>\n<td>不需要<\/td>\n<td>⚠️ 平台出脚本/DHCP 文本，文件服务与中间文件现场自备<\/td>\n<\/tr>\n<tr>\n<td>H3C 交换机/路由器（Comware）<\/td>\n<td>同上，Option 43 常需携带引导 URL<\/td>\n<td>DHCP + TFTP/FTP<\/td>\n<td>不需要<\/td>\n<td>⚠️ 同上，子选项编号按机型手册核对<\/td>\n<\/tr>\n<tr>\n<td>防火墙 / 安全设备<\/td>\n<td>「安全设备快速开局」模板回连拉取<\/td>\n<td>DHCP + HTTP(S) + 设备支持脚本<\/td>\n<td>不需要<\/td>\n<td>⚠️ 模板/规则通用，设备侧脚本按厂商定制<\/td>\n<\/tr>\n<tr>\n<td>其他品牌（锐捷、思科等）<\/td>\n<td>需自写脚本与模板<\/td>\n<td>视设备而定<\/td>\n<td>不需要<\/td>\n<td>❌ 内置驱动不覆盖，需定制<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p><strong>协议结论<\/strong><\/p>\n<ul>\n<li><strong>不需要 NETCONF<\/strong>。平台设备驱动只有 SSH CLI（asyncssh，默认 22）和 Mock 两种，无 NETCONF 驱动；开局链路全程不用 NETCONF。<\/li>\n<li><strong>开局最低要求<\/strong>：DHCP + 能拿到并执行引导脚本/中间文件 + 能访问平台 HTTP。<\/li>\n<li><strong>纳管最低要求<\/strong>：SSH 可达、账号密码有效（作业/巡检/备份/自动采集全走 SSH CLI）。<\/li>\n<li><strong>SNMP / LLDP<\/strong>：SNMP 仅作为配置命令下发，平台不通过 SNMP 采集；拓扑的 LLDP 邻居是简化模拟。<\/li>\n<\/ul>\n<hr />", "text": "目标设备 开局方式 必需协议/条件 NETCONF 支持度 通用 CPE / 网关 / 智能网卡（能跑 Python 3） Python 引导脚本回连 HTTP 拉配置 DHCP + HTTP(S) + 可执行脚本 不需要 ✅ 完整自动链路 华为交换机/路由器（VRP） 中间文件方式：Option 66 指文件服务器、67 指 .ini / .cfg ；或手工执行 CLI 片段 DHCP + TFTP/FTP 或 HTTP 文件服务 不需要 ⚠️ 平台出脚本/DHCP 文本，文件服务与中间文件现场自备 H3C 交换机/路由器（Comware） 同上，Option 43 常需携带引导 URL DHCP + TFTP/FTP 不需要 ⚠️ 同上，子选项编号按机型手册核对 防火墙 / 安全设备 「安全设备快速开局」模板回连拉取 DHCP + HTTP(S) + 设备支持脚本 不需要 ⚠️ 模板/规则通用，设备侧脚本按厂商定制 其他品牌（锐捷、思科等） 需自写脚本与模板 视设备而定 不需要 ❌ 内置驱动不覆盖，需定制 协议结论 不需要 NETCONF 。平台设备驱动只有 SSH CLI（asyncssh，默认 22）和 Mock 两种，无 NETCONF 驱动；开局链路全程不用 NETCONF。 开局最低要求 ：DHCP + 能拿到并执行引导脚本/中间文件 + 能访问平台 HTTP。 纳管最低要求 ：SSH 可达、账号密码有效（作业/巡检/备份/自动采集全走 SSH CLI）。 SNMP / LLDP ：SNMP 仅作为配置命令下发，平台不通过 SNMP 采集；拓扑的 LLDP 邻居是简化模拟。"}], "id": "ch-04"}, {"title": "4. 落地步骤（照着做）", "blocks": [{"title": "", "id": "ch-05-01", "html": "", "text": ""}, {"title": "4.1 准备开局模板", "id": "ch-05-02", "html": "<p>模板中心 → 配置下发分组 → 用「交换机开局基础配置」改造。要点：<\/p>\n<ul>\n<li>变量用 Jinja2 语法：<code>{{ hostname }}<\/code>、<code>{{ vlan_id | default(10) }}<\/code>。<\/li>\n<li>所有可选变量都带 <code>default(...)<\/code>，避免回连时变量缺失导致渲染失败。<\/li>\n<li>基础可达配置与业务配置分开：开局模板只做主机名、管理 VLAN、SSH、NTP、SNMP。<\/li>\n<li>把内置 <code>ztpadmin / Admin@123456<\/code> 改为现场强密码。<\/li>\n<\/ul>\n<p>平台内置两份可直接使用：<code>接入交换机快速开局（华为）<\/code>、<code>安全设备快速开局（华为）<\/code>。<\/p>", "text": "模板中心 → 配置下发分组 → 用「交换机开局基础配置」改造。要点： 变量用 Jinja2 语法： {{ hostname }} 、 {{ vlan_id | default(10) }} 。 所有可选变量都带 default(...) ，避免回连时变量缺失导致渲染失败。 基础可达配置与业务配置分开：开局模板只做主机名、管理 VLAN、SSH、NTP、SNMP。 把内置 ztpadmin / Admin@123456 改为现场强密码。 平台内置两份可直接使用： 接入交换机快速开局（华为） 、 安全设备快速开局（华为） 。"}, {"title": "4.2 建开局规则", "id": "ch-05-03", "html": "<p>快速开局 → 开局规则与回连 → 新增开局规则：<\/p>\n<table>\n<thead>\n<tr>\n<th>字段<\/th>\n<th>说明<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td>规则名称<\/td>\n<td>便于识别，如「接入交换机自动开局」<\/td>\n<\/tr>\n<tr>\n<td>匹配方式<\/td>\n<td>序列号前缀 / MAC 段 / 型号 / 上联端口<\/td>\n<\/tr>\n<tr>\n<td>匹配值<\/td>\n<td>如序列号前缀 <code>210235A<\/code><\/td>\n<\/tr>\n<tr>\n<td>套用模板 ID<\/td>\n<td>模板中心里对应模板的 ID<\/td>\n<\/tr>\n<tr>\n<td>优先级<\/td>\n<td>升序匹配，数字越小越优先<\/td>\n<\/tr>\n<tr>\n<td>启用<\/td>\n<td>仅启用的规则参与匹配<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<p>平台预置规则「接入交换机自动开局」（前缀 <code>210235A<\/code> → 基础开局模板）。<\/p>", "text": "快速开局 → 开局规则与回连 → 新增开局规则： 字段 说明 规则名称 便于识别，如「接入交换机自动开局」 匹配方式 序列号前缀 / MAC 段 / 型号 / 上联端口 匹配值 如序列号前缀 210235A 套用模板 ID 模板中心里对应模板的 ID 优先级 升序匹配，数字越小越优先 启用 仅启用的规则参与匹配 平台预置规则「接入交换机自动开局」（前缀 210235A → 基础开局模板）。"}, {"title": "4.3 生成并部署 DHCP 配置", "id": "ch-05-04", "html": "<p>快速开局 → DHCP 引导配置，填写：平台引导地址（Option 43）、服务器地址（Option 66）、网段/掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数；选格式（ISC / Windows PS / dnsmasq），生成预览并下载。<\/p>\n<ul>\n<li>部署到现场 DHCP 服务器（ISC 为 <code>/etc/dhcp/dhcpd.conf<\/code>，dnsmasq 为 <code>/etc/dnsmasq.d/ztp.conf<\/code>，Windows 以管理员运行 PowerShell）。<\/li>\n<li>重启 DHCP 服务使其生效。<\/li>\n<li>生成的配置含 Option 66/67/43、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。<\/li>\n<li>Option 43 厂商子选项编号、引导文件名按设备厂商手册核对。<\/li>\n<\/ul>", "text": "快速开局 → DHCP 引导配置，填写：平台引导地址（Option 43）、服务器地址（Option 66）、网段/掩码、网关、DNS、地址池起止、引导文件名（Option 67）、租约秒数；选格式（ISC / Windows PS / dnsmasq），生成预览并下载。 部署到现场 DHCP 服务器（ISC 为 /etc/dhcp/dhcpd.conf ，dnsmasq 为 /etc/dnsmasq.d/ztp.conf ，Windows 以管理员运行 PowerShell）。 重启 DHCP 服务使其生效。 生成的配置含 Option 66/67/43、按 MAC 的固定地址绑定（来自 mac 类型规则 + 资产表）。 Option 43 厂商子选项编号、引导文件名按设备厂商手册核对。"}, {"title": "4.4 生成并放置设备侧脚本", "id": "ch-05-05", "html": "<p>快速开局 → 设备侧引导脚本，选目标：<\/p>\n<ul>\n<li><strong>通用 Python<\/strong>：放文件服务器，Option 67 指向其路径；脚本回连 <code>/api/ztp/bootstrap<\/code> 拉配置写到 <code>/tmp/startup.cfg<\/code>。序列号默认读 DMI，交换机通常没有，需要设 <code>ZTP_SERIAL<\/code> 环境变量或修改 <code>get_identity()<\/code>。<\/li>\n<li><strong>华为 CLI / H3C CLI<\/strong>：生成的是命令片段，含 DHCP 取地址、从文件服务器拉 <code>startup.cfg<\/code>、设为下次启动配置、重启。按机型核对命令后使用。<\/li>\n<\/ul>", "text": "快速开局 → 设备侧引导脚本，选目标： 通用 Python ：放文件服务器，Option 67 指向其路径；脚本回连 /api/ztp/bootstrap 拉配置写到 /tmp/startup.cfg 。序列号默认读 DMI，交换机通常没有，需要设 ZTP_SERIAL 环境变量或修改 get_identity() 。 华为 CLI / H3C CLI ：生成的是命令片段，含 DHCP 取地址、从文件服务器拉 startup.cfg 、设为下次启动配置、重启。按机型核对命令后使用。"}, {"title": "4.5 联调验证（可选）", "id": "ch-05-06", "html": "<p>在「开局规则与回连」右侧填序列号/MAC/型号，点「手工回连验证」：<\/p>\n<ul>\n<li>匹配成功 → 返回令牌和 <code>config_url<\/code> → 点「预览拉取的配置」核对渲染结果。<\/li>\n<li>未匹配 → 检查规则是否启用、匹配值是否一致。<\/li>\n<li>「引导记录」Tab 可看每次回连的状态与来源 IP。<\/li>\n<\/ul>\n<blockquote>\n<p>注意：这一步只验证\"规则匹配 + 配置渲染\"，不代表设备已真正开局成功。<\/p>\n<\/blockquote>", "text": "在「开局规则与回连」右侧填序列号/MAC/型号，点「手工回连验证」： 匹配成功 → 返回令牌和 config_url → 点「预览拉取的配置」核对渲染结果。 未匹配 → 检查规则是否启用、匹配值是否一致。 「引导记录」Tab 可看每次回连的状态与来源 IP。 注意：这一步只验证\"规则匹配 + 配置渲染\"，不代表设备已真正开局成功。"}, {"title": "4.6 纳管与批量下发", "id": "ch-05-07", "html": "<ol>\n<li>设备开局完成后，资源管理 → 新增设备（或 Excel 批量导入），填入开局后的管理 IP 与 SSH 账号密码。<\/li>\n<li>保存后平台自动采集型号/版本/序列号；失败可点「重新采集」。设备状态变「已纳管」。<\/li>\n<li>作业中心 → 发起下发 → 按分组/逐台选设备 → 选模板 → 配变量 → 预演确认 → 执行。<\/li>\n<li>需要时做巡检、备份、合规比对；结果可在平台导出。<\/li>\n<\/ol>\n<hr />", "text": "设备开局完成后，资源管理 → 新增设备（或 Excel 批量导入），填入开局后的管理 IP 与 SSH 账号密码。 保存后平台自动采集型号/版本/序列号；失败可点「重新采集」。设备状态变「已纳管」。 作业中心 → 发起下发 → 按分组/逐台选设备 → 选模板 → 配变量 → 预演确认 → 执行。 需要时做巡检、备份、合规比对；结果可在平台导出。"}], "id": "ch-05"}, {"title": "5. 限制清单（上线前必读）", "blocks": [{"title": "", "id": "ch-06-01", "html": "<ol>\n<li><strong>不自动纳管<\/strong>：开局成功不会自动写入资产台账，必须手工/Excel 录入设备。<\/li>\n<li><strong>不主动开局<\/strong>：平台不连接未配置设备；开局阶段是设备回连平台。<\/li>\n<li><strong>不托管基础设施<\/strong>：DHCP 服务器、文件服务器都需现场自建自维。<\/li>\n<li><strong>品牌范围<\/strong>：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制。<\/li>\n<li><strong>免登录端点<\/strong>：<code>/api/ztp/bootstrap<\/code> 与令牌拉取端点按设备侧免登录设计，上线前必须叠加请求签名、MAC/序列号白名单、速率限制；联调后把监听地址从 <code>0.0.0.0<\/code> 收回 <code>127.0.0.1<\/code> 或加防火墙白名单。<\/li>\n<li><strong>令牌机制<\/strong>：当前只记录拉取状态，不校验一次性与过期时间；生产需补 StrongToken + 过期。<\/li>\n<li><strong>默认口令<\/strong>：开局模板 <code>ztpadmin / Admin@123456<\/code> 为演示值，生产必须替换。<\/li>\n<li><strong>机型差异<\/strong>：Option 43 子选项编号、引导文件名、保存配置命令各厂商不同，生成后必须按设备手册逐项核对。<\/li>\n<li><strong>配置体积<\/strong>：超长配置在 Excel 导出中会截断，完整内容以平台查看或单文件下载为准。<\/li>\n<\/ol>\n<hr />", "text": "不自动纳管 ：开局成功不会自动写入资产台账，必须手工/Excel 录入设备。 不主动开局 ：平台不连接未配置设备；开局阶段是设备回连平台。 不托管基础设施 ：DHCP 服务器、文件服务器都需现场自建自维。 品牌范围 ：内置驱动与 CLI 片段只覆盖华为 VRP / H3C Comware 与可运行 Python 的通用设备；其他品牌需定制。 免登录端点 ： /api/ztp/bootstrap 与令牌拉取端点按设备侧免登录设计，上线前必须叠加请求签名、MAC/序列号白名单、速率限制；联调后把监听地址从 0.0.0.0 收回 127.0.0.1 或加防火墙白名单。 令牌机制 ：当前只记录拉取状态，不校验一次性与过期时间；生产需补 StrongToken + 过期。 默认口令 ：开局模板 ztpadmin / Admin@123456 为演示值，生产必须替换。 机型差异 ：Option 43 子选项编号、引导文件名、保存配置命令各厂商不同，生成后必须按设备手册逐项核对。 配置体积 ：超长配置在 Excel 导出中会截断，完整内容以平台查看或单文件下载为准。"}], "id": "ch-06"}, {"title": "6. 验收清单", "blocks": [{"title": "", "id": "ch-07-01", "html": "<ul>\n<li>[ ] DHCP 服务器已部署并生效，Option 66/67/43 指向正确地址。<\/li>\n<li>[ ] 新设备 DHCP 拿到 IP，且能访问平台 HTTP 端口。<\/li>\n<li>[ ] 平台「引导记录」出现该设备的「已匹配」与「已拉取配置」记录。<\/li>\n<li>[ ] 设备启动配置已写入并重启，SSH 账号可用。<\/li>\n<li>[ ] 设备已录入资源管理，型号/版本/序列号已采集，状态「已纳管」。<\/li>\n<li>[ ] 作业中心已对设备成功下发一条测试配置并审计留痕。<\/li>\n<li>[ ] 免登录端点已加签名/白名单/限流，默认口令已改，监听地址已收紧。<\/li>\n<\/ul>\n<hr />", "text": "[ ] DHCP 服务器已部署并生效，Option 66/67/43 指向正确地址。 [ ] 新设备 DHCP 拿到 IP，且能访问平台 HTTP 端口。 [ ] 平台「引导记录」出现该设备的「已匹配」与「已拉取配置」记录。 [ ] 设备启动配置已写入并重启，SSH 账号可用。 [ ] 设备已录入资源管理，型号/版本/序列号已采集，状态「已纳管」。 [ ] 作业中心已对设备成功下发一条测试配置并审计留痕。 [ ] 免登录端点已加签名/白名单/限流，默认口令已改，监听地址已收紧。"}], "id": "ch-07"}, {"title": "7. 接口速查", "blocks": [{"title": "", "id": "ch-08-01", "html": "<table>\n<thead>\n<tr>\n<th>接口<\/th>\n<th>用途<\/th>\n<th>鉴权<\/th>\n<\/tr>\n<\/thead>\n<tbody>\n<tr>\n<td><code>GET/POST /api/ztp/rules<\/code><\/td>\n<td>开局规则列表 / 新建<\/td>\n<td>读 observer / 写 admin<\/td>\n<\/tr>\n<tr>\n<td><code>DELETE /api/ztp/rules/{id}<\/code><\/td>\n<td>删除规则<\/td>\n<td>admin<\/td>\n<\/tr>\n<tr>\n<td><code>POST /api/ztp/bootstrap<\/code><\/td>\n<td>设备回连上报身份、签发令牌<\/td>\n<td>免登录（生产需加固）<\/td>\n<\/tr>\n<tr>\n<td><code>GET /api/ztp/bootstrap/{token}/config<\/code><\/td>\n<td>拉取渲染后的配置<\/td>\n<td>令牌<\/td>\n<\/tr>\n<tr>\n<td><code>GET /api/ztp/bootstraps<\/code><\/td>\n<td>引导记录<\/td>\n<td>observer<\/td>\n<\/tr>\n<tr>\n<td><code>POST /api/ztp/dhcp/render<\/code><\/td>\n<td>生成 DHCP 配置预览<\/td>\n<td>observer<\/td>\n<\/tr>\n<tr>\n<td><code>GET /api/ztp/dhcp/download<\/code><\/td>\n<td>下载 DHCP 配置<\/td>\n<td>observer<\/td>\n<\/tr>\n<tr>\n<td><code>GET /api/ztp/dhcp/script<\/code><\/td>\n<td>生成设备侧脚本<\/td>\n<td>observer<\/td>\n<\/tr>\n<\/tbody>\n<\/table>\n<hr />\n<p><em>本指南基于平台代码事实编写，界面文案与按钮名称以实际版本为准。<\/em><\/p>", "text": "接口 用途 鉴权 GET/POST /api/ztp/rules 开局规则列表 / 新建 读 observer / 写 admin DELETE /api/ztp/rules/{id} 删除规则 admin POST /api/ztp/bootstrap 设备回连上报身份、签发令牌 免登录（生产需加固） GET /api/ztp/bootstrap/{token}/config 拉取渲染后的配置 令牌 GET /api/ztp/bootstraps 引导记录 observer POST /api/ztp/dhcp/render 生成 DHCP 配置预览 observer GET /api/ztp/dhcp/download 下载 DHCP 配置 observer GET /api/ztp/dhcp/script 生成设备侧脚本 observer 本指南基于平台代码事实编写，界面文案与按钮名称以实际版本为准。"}], "id": "ch-08"}]}</script>
+<script>
+(function(){
+  var DATA=JSON.parse(document.getElementById('manualData').textContent);
+  var CHAPTERS=DATA.chapters;
+  var $=function(id){return document.getElementById(id)};
+  var toc=$('toc'),content=$('content'),search=$('search');
+  var current=-1; // -1 表示前言/封面
+  var targets=[]; // 顺序导航目标 [{id,title,el}]
+
+  /* ---------- 目录树 ---------- */
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+  function addTocItem(parent,cls,label,targetId,children){
+    var row=el('div','toc-item '+cls);
+    var arrow=el('span','arrow',children?'▶':'·');
+    row.appendChild(arrow);row.appendChild(el('span','txt',label));
+    row.addEventListener('click',function(){
+      if(children){arrow.classList.toggle('open');children.classList.toggle('show')}
+      goto(targetId);setActive(targetId);
+    });
+    parent.appendChild(row);
+    if(children)parent.appendChild(children);
+    targets.push({id:targetId,title:label,el:row});
+    return row;
+  }
+  addTocItem(toc,'chap','封面与前言','top',null);
+  CHAPTERS.forEach(function(ch){
+    var kids=el('div','toc-children');
+    var chRow=addTocItem(toc,'chap',ch.title,ch.id,kids);
+    ch.blocks.forEach(function(b){
+      var label=b.title||ch.title+' · 概览';
+      addTocItem(kids,'sec',label,b.id,null);
+    });
+  });
+  $('statusCount').textContent='共 '+CHAPTERS.length+' 章 / '+CHAPTERS.reduce(function(n,c){return n+c.blocks.length},0)+' 节';
+
+  /* ---------- 导航 ---------- */
+  function goto(id){
+    var node=id==='top'?content.querySelector('.doc'):document.getElementById(id);
+    if(!node)return;
+    node.scrollIntoView({behavior:'smooth',block:'start'});
+    current=targets.findIndex(function(t){return t.id===id});
+    updateNav();
+    $('statusPos').textContent='当前：'+(targets[current]?targets[current].title:'封面');
+  }
+  function setActive(id){
+    targets.forEach(function(t){t.el.classList.toggle('active',t.id===id)});
+  }
+  function updateNav(){
+    $('btnPrev').disabled=current<=0;
+    $('btnNext').disabled=current<0||current>=targets.length-1;
+  }
+  function step(delta){
+    var next=current+delta;
+    if(next<0)next=0;
+    if(next>=targets.length)next=targets.length-1;
+    goto(targets[next].id);setActive(targets[next].id);
+  }
+  $('btnPrev').onclick=function(){step(-1)};
+  $('btnNext').onclick=function(){step(1)};
+  $('btnHome').onclick=function(){goto('top');setActive('top');content.scrollTop=0};
+  $('btnPrint').onclick=function(){window.print()};
+  $('btnNew').onclick=function(){window.open(location.href,'_blank')};
+
+  /* ---------- 搜索 ---------- */
+  function switchTab(tab){
+    document.querySelectorAll('.toc-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+    $('tocPane').style.display=tab==='toc'?'block':'none';
+    $('searchPanel').classList.toggle('show',tab==='search');
+  }
+  document.querySelectorAll('.toc-tab').forEach(function(b){b.onclick=function(){switchTab(b.dataset.tab)}});
+  function doSearch(){
+    var q=search.value.trim().toLowerCase();
+    if(!q){$('searchResults').innerHTML='';$('searchSummary').textContent='输入关键词回车搜索';return}
+    switchTab('search');
+    var hits=[];
+    CHAPTERS.forEach(function(ch){
+      ch.blocks.forEach(function(b){
+        var hay=(ch.title+' '+b.title+' '+b.text).toLowerCase();
+        var idx=hay.indexOf(q);
+        if(idx>=0){
+          var snippet=b.text.slice(Math.max(0,idx-40),idx+110);
+          hits.push({id:b.id,title:ch.title+(b.title?' / '+b.title:''),snippet:snippet});
+        }
+      });
+    });
+    $('searchSummary').textContent='找到 '+hits.length+' 处与“'+search.value.trim()+'”相关';
+    var box=$('searchResults');box.innerHTML='';
+    if(!hits.length){box.appendChild(el('div','search-summary','未找到匹配内容'))}
+    hits.forEach(function(h){
+      var card=el('div','search-result');
+      card.appendChild(el('div','r-title',h.title));
+      var s=el('div','r-snippet');
+      s.innerHTML=h.snippet.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      card.appendChild(s);
+      card.onclick=function(){goto(h.id);setActive(h.id)};
+      box.appendChild(card);
+    });
+  }
+  search.addEventListener('input',doSearch);
+  $('searchClear').onclick=function(){search.value='';doSearch();search.focus()};
+
+  /* ---------- 主题 / 字号 ---------- */
+  var THEME_KEYS=['','sky','forest','midnight'];
+  var THEME_NAMES=['科技蓝','浅蓝色','松石绿','午夜黑'];
+  var themeIdx=Math.max(0,THEME_KEYS.indexOf(document.body.dataset.theme||''));
+  $('btnTheme').onclick=function(){
+    themeIdx=(themeIdx+1)%THEME_KEYS.length;
+    document.body.dataset.theme=THEME_KEYS[themeIdx];
+    $('btnTheme').title='当前：'+THEME_NAMES[themeIdx];
+  };
+  var fontIdx=0,FONTS=[13.5,15,17];
+  $('btnFont').onclick=function(){
+    fontIdx=(fontIdx+1)%FONTS.length;
+    document.querySelector('.doc').style.fontSize=FONTS[fontIdx]+'px';
+  };
+
+  /* ---------- 快捷键 ---------- */
+  document.addEventListener('keydown',function(e){
+    if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+    if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();step(1)}
+    if((e.ctrlKey||e.metaKey)&&e.key==='f'){e.preventDefault();search.focus();search.select()}
+  });
+  /* 父窗口可通过 postMessage 指定主题：{type:'help-theme',theme:'sky'} */
+  window.addEventListener('message',function(e){
+    var d=e.data;
+    if(d&&d.type==='help-theme'&&THEME_KEYS.indexOf(d.theme)>=0){document.body.dataset.theme=d.theme}
+    if(d&&d.type==='help-goto'&&d.id){goto(d.id);setActive(d.id)}
+  });
+  updateNav();
+})();
+</script>
+</body>
+</html>

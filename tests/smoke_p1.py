@@ -24,6 +24,8 @@ for suffix in ("", "-wal", "-shm"):
 os.environ["DATABASE_URL"] = f"sqlite:///{TMP_DB.as_posix()}"
 # 冒烟测试需要内置基线/ZTP 规则，临时库中开启种子数据
 os.environ["SEED_DEMO"] = "true"
+# 测试必须固定驱动模式，不能继承开发者本机 .env（可能是 ssh 连真实设备）
+os.environ["DRIVER_MODE"] = "mock"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402

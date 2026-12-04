@@ -1,7 +1,7 @@
 """资源管理能力层：台账 CRUD、导入、分组、探测。"""
 from __future__ import annotations
 
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.common.errors import DUPLICATE, NOT_FOUND, BizError
@@ -75,19 +75,81 @@ def resolve_device_credential(db: Session, data: dict, old_credential_id: int | 
 
 
 def list_devices(db: Session, keyword: str = "", group_id: int | None = None,
-                 page: int = 1, size: int = 20) -> tuple[list[Device], int]:
+                 page: int = 1, size: int = 20, status: str = "",
+                 role: str = "") -> tuple[list[Device], int]:
     q = db.query(Device).filter(Device.deleted == False)
     if keyword:
         q = q.filter(or_(
             Device.name.contains(keyword), Device.mgmt_ip.contains(keyword),
             Device.serial.contains(keyword), Device.vendor.contains(keyword),
+            Device.asset_no.contains(keyword),
         ))
     if group_id:
-        # group_ids 是 JSON 数组，SQLite/JSON 都做字符串包含近似匹配
-        q = q.filter(Device.group_ids.contains(str(group_id)))
+        # group_ids 是 JSON 数组。直接用 contains("1") 会把分组 12/21 也匹配进来，
+        # 这里按 JSON 文本的四种边界精确匹配（兼容带空格/不带空格的序列化）。
+        from sqlalchemy import String, cast
+        g = int(group_id)
+        col = cast(Device.group_ids, String)
+        patterns = [f"[{g}]", f"[{g},", f", {g}]", f", {g},", f",{g}]", f",{g},"]
+        q = q.filter(or_(*[col.like(p) for p in patterns]))
+    if status:
+        # 状态筛选：online/offline/error/unknown；ping_unreachable 为常用组合（连不上 + 解析异常）
+        status_map = {
+            "online": [Device.online == "online"],
+            "offline": [Device.online == "offline"],
+            "error": [Device.online == "error"],
+            "unknown": [Device.online == "unknown"],
+            "problem": [Device.online.in_(["offline", "error"])],
+            "unhealthy": [Device.online != "online"],
+        }
+        if status in status_map:
+            q = q.filter(*status_map[status])
+    if role:
+        q = q.filter(Device.role == role)
     total = q.count()
     items = q.order_by(Device.id.desc()).offset((page - 1) * size).limit(size).all()
     return items, total
+
+
+def latest_backup_map(db: Session, device_ids: list[int]) -> dict[int, dict]:
+    """每台设备最近一次配置快照：时间 + 大小，用于列表「备份」列判断是否有可下载配置。
+
+    只查快照的元信息，不读 content，避免列表被大字段拖慢。
+    """
+    from app.modules.deploy.models import Snapshot
+
+    if not device_ids:
+        return {}
+    rows = (db.query(Snapshot.device_id, func.max(Snapshot.id).label("sid"))
+            .filter(Snapshot.device_id.in_(device_ids))
+            .group_by(Snapshot.device_id).all())
+    sid_map = {r.device_id: r.sid for r in rows}
+    if not sid_map:
+        return {}
+    snaps = db.query(Snapshot).filter(Snapshot.id.in_(list(sid_map.values()))).all()
+    out: dict[int, dict] = {}
+    for s in snaps:
+        out[s.device_id] = {
+            "snapshot_id": s.id,
+            "backup_at": s.created_at.strftime("%Y-%m-%d %H:%M") if s.created_at else "",
+            "backup_size": len(s.content or ""),
+        }
+    return out
+
+
+def backup_coverage(db: Session) -> dict:
+    """备份覆盖率：已备份设备数 / 有效设备总数。"""
+    from app.modules.deploy.models import Snapshot
+
+    total = db.query(Device).filter(Device.deleted == False).count()
+    backed = (db.query(func.count(func.distinct(Snapshot.device_id)))
+              .join(Device, Device.id == Snapshot.device_id)
+              .filter(Device.deleted == False).scalar()) or 0
+    return {
+        "backed_up": backed,
+        "never_backed": max(total - backed, 0),
+        "backup_rate": round(backed / total * 100, 1) if total else 0,
+    }
 
 
 def get_device(db: Session, device_id: int) -> Device:
@@ -121,6 +183,9 @@ def update_device(db: Session, device_id: int, data: dict) -> Device:
     cid = resolve_device_credential(db, data, old_cid)
     payload = _strip_inline(data)
     payload["credential_id"] = cid
+    # 人工改名后名称来源要回到"手填"，否则"已采集"角标会撒谎
+    if data.get("name") and data["name"] != d.name:
+        payload["name_source"] = "manual"
     if cid != old_cid or "credential_id" in data:
         payload["managed"] = bool(cid)
     for k, v in payload.items():
@@ -139,38 +204,55 @@ def delete_device(db: Session, device_id: int) -> None:
 
 
 def bulk_import(db: Session, rows: list[dict]) -> dict:
-    """Excel 批量导入：校验重复管理 IP 与序列号。"""
-    ok, dup, errors = 0, [], []
+    """Excel 批量导入：校验重复管理 IP；账号密码缺失的行仅建台账不纳管。"""
+    ok, dup, errors, managed_ids = 0, [], [], []
+    seen: set[str] = set()  # 同一份文件内重复的 IP 也要拦，否则会建出两台同 IP 的设备
     for idx, row in enumerate(rows, start=1):
-        ip = row.get("mgmt_ip", "").strip()
+        ip = str(row.get("mgmt_ip") or "").strip()
         if not ip:
             errors.append(f"第 {idx} 行缺少管理 IP")
+            continue
+        if ip in seen:
+            dup.append(f"{ip}（文件内重复）")
             continue
         if db.query(Device).filter(Device.mgmt_ip == ip, Device.deleted == False).first():
             dup.append(ip)
             continue
-        serial = row.get("serial", "").strip()
-        if serial and db.query(Device).filter(Device.serial == serial, Device.deleted == False).first():
-            dup.append(f"序列号 {serial}")
-            continue
+        seen.add(ip)
         cid = resolve_device_credential(db, row)
         payload = _strip_inline(row)
+        # 只保留 Device 模型有的字段，过滤 _hint 等解析辅助字段
+        payload = {k: v for k, v in payload.items() if hasattr(Device, k)}
         payload["credential_id"] = cid
         payload["managed"] = bool(cid)
-        db.add(Device(**{k: v for k, v in payload.items() if hasattr(Device, k)}))
+        d = Device(**payload)
+        db.add(d)
+        db.flush()  # 拿 id，供采集调度
+        if cid:
+            managed_ids.append(d.id)
         ok += 1
     db.commit()
-    return {"imported": ok, "duplicates": dup, "errors": errors}
+    return {"imported": ok, "duplicates": dup, "errors": errors, "managed_ids": managed_ids}
 
 
 def stats(db: Session) -> dict:
-    total = db.query(Device).filter(Device.deleted == False).count()
-    online = db.query(Device).filter(Device.deleted == False, Device.online == "online").count()
-    managed = db.query(Device).filter(Device.deleted == False, Device.managed == True).count()
-    huawei = db.query(Device).filter(Device.deleted == False, Device.vendor == "huawei").count()
-    h3c = db.query(Device).filter(Device.deleted == False, Device.vendor == "h3c").count()
+    base = db.query(Device).filter(Device.deleted == False)
+    total = base.count()
+    online = base.filter(Device.online == "online").count()
+    error = base.filter(Device.online == "error").count()
+    offline = base.filter(Device.online == "offline").count()
+    unknown = base.filter(Device.online == "unknown").count()
+    managed = base.filter(Device.managed == True).count()
+    huawei = base.filter(Device.vendor == "huawei").count()
+    h3c = base.filter(Device.vendor == "h3c").count()
+    other = base.filter(Device.vendor.notin_(["huawei", "h3c"])).count()
     return {
-        "total": total, "online": online, "managed": managed,
-        "offline": total - online, "huawei": huawei, "h3c": h3c,
-        "online_rate": round(online / total * 100, 1) if total else 0,
+        "total": total, "online": online, "error": error, "offline": offline,
+        "unknown": unknown, "managed": managed,
+        "huawei": huawei, "h3c": h3c, "other": other,
+        # 在线率分母只算"检测过"的设备，从未检测的不拉低比率
+        "online_rate": round(online / (total - unknown) * 100, 1) if total > unknown else 0,
+        # 待处理：连不上 + 连通但采集异常（脱离"未检测"单列，避免把新设备算成故障）
+        "problem": offline + error,
+        **backup_coverage(db),
     }

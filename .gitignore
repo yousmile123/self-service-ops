@@ -41,3 +41,9 @@ Thumbs.db
 
 # ===== 本地工具数据 =====
 .workbuddy/
+
+# ===== 本地备份与构建中间产物 =====
+*.bak
+docs/manual/chm/
+docs/manual/_hhw_dl.exe
+INIT_REVIEW.md

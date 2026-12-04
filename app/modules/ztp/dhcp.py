@@ -4,7 +4,7 @@
 - ISC DHCP（dhcpd.conf，Linux/Docker 常用）
 - Windows DHCP（PowerShell，Server 2012 R2+）
 - dnsmasq（轻量网关/旁路 DHCP）
-- 设备侧：python（通用/智能网卡）、vrp（华为）、comware（华三）
+- 设备侧：python（通用/智能网卡）、vrp（华为）、comware（H3C）
 
 所有输出均为纯文本模板，生成后需按现场网段/接口/厂商实际参数核对再下发。
 """
@@ -59,14 +59,14 @@ def generate_isc(params: DhcpParams) -> str:
     url = _safe(p.platform_url)
     boot = _safe(p.bootfile)
     lines = [
-        "# 由自助运维平台生成 · ZTP Option 66/67/43 引导配置",
+        "# 由自助运维助手生成 · ZTP Option 66/67/43 引导配置",
         "# 部署：/etc/dhcp/dhcpd.conf（ Debian/CentOS ），systemctl restart dhcpd",
         "ddns-update-style none;",
         "authoritative;",
         f"default-lease-time {int(p.lease_seconds)};",
         f"max-lease-time {int(p.lease_seconds) * 12};",
         "",
-        "# Option 43 厂商子选项：引导服务地址（华为/华三可按需调整子选项编号）",
+        "# Option 43 厂商子选项：引导服务地址（华为/H3C 可按需调整子选项编号）",
         "option space ztp-vendor;",
         "option ztp-vendor.bootstrap-url code 1 = text;",
         "option ztp-encapsulated code 43 = encapsulate ztp-vendor;",
@@ -108,7 +108,7 @@ def generate_windows(params: DhcpParams) -> str:
     url = _safe(p.platform_url)
     boot = _safe(p.bootfile)
     lines = [
-        "# 由自助运维平台生成 · Windows DHCP ZTP 引导配置",
+        "# 由自助运维助手生成 · Windows DHCP ZTP 引导配置",
         "# 以管理员身份运行于 DHCP 服务器（Server 2012 R2 / 2016 / 2019 / 2022）",
         "#requires -RunAsAdministrator",
         "",
@@ -166,7 +166,7 @@ def generate_dnsmasq(params: DhcpParams) -> str:
     p = params
     url = _safe(p.platform_url)
     lines = [
-        "# 由自助运维平台生成 · dnsmasq ZTP 引导配置",
+        "# 由自助运维助手生成 · dnsmasq ZTP 引导配置",
         "# 部署：/etc/dnsmasq.d/ztp.conf，systemctl restart dnsmasq",
         f"interface=eth0",
         "bind-dynamic",
@@ -195,7 +195,7 @@ def generate_device_script(target: str, platform_url: str, bootfile: str = "ztp/
     """生成设备侧引导脚本。"""
     url = _safe(platform_url)
     if target == "vrp":
-        return f"""# 华为 VRP 零接触开局引导片段（按型号核对命令）
+        return f"""# 华为零接触开局引导片段（按型号核对命令）
 # 由 DHCP Option 66/67 指定引导地址：{url}
 system-view
 # 1) 保证管理口可达平台
@@ -213,7 +213,7 @@ reboot
 # 注意：真机 ZTP 通常由设备自动执行；此片段用于手工验证引导链路。
 """
     if target == "comware":
-        return f"""# 华三 Comware 零接触开局引导片段（按型号核对命令）
+        return f"""# H3C 零接触开局引导片段（按型号核对命令）
 # 由 DHCP Option 66/67 指定引导地址：{url}
 system-view
 interface Vlan-interface 1

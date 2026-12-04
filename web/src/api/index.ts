@@ -26,7 +26,23 @@ async function request<T = any>(url: string, options: RequestInit = {}): Promise
   }
   const token = getToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
-  const res = await fetch(url, { ...options, headers })
+  // 没有超时的话，后端一个卡住的请求会让页面永远转圈，用户只能刷新；
+  // 120s 覆盖采集/巡检这类耗时接口，超时后给出可读提示。
+  const ctrl = new AbortController()
+  const timer = window.setTimeout(() => ctrl.abort(), 120000)
+  let res: Response
+  try {
+    res = await fetch(url, { ...options, headers, signal: ctrl.signal })
+  } catch (e: any) {
+    if (e?.name === 'AbortError') {
+      const msg = '请求超时（120s），请到对应页面查看任务是否已在后台完成'
+      ElMessage.error(msg)
+      throw new Error(msg)
+    }
+    throw e
+  } finally {
+    window.clearTimeout(timer)
+  }
   let payload: ApiResult<T>
   try {
     payload = await res.json()
@@ -38,7 +54,12 @@ async function request<T = any>(url: string, options: RequestInit = {}): Promise
       clearToken()
       if (location.hash !== '#/login') location.hash = '#/login'
     }
-    const msg = payload?.message || `请求失败 (${res.status})`
+    // FastAPI 参数校验错误（422）返回 {detail:[...]}，取出具体字段提示，避免只显示“请求失败 422”
+    const detail = (payload as any)?.detail
+    const detailMsg = Array.isArray(detail)
+      ? detail.map((d: any) => `${(d.loc || []).slice(1).join('.')}: ${d.msg}`).join('; ')
+      : ''
+    const msg = payload?.message || detailMsg || `请求失败 (${res.status})`
     ElMessage.error(msg)
     throw new Error(msg)
   }
@@ -59,8 +80,17 @@ export const api = {
     const res = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
     if (!res.ok) throw new Error(`下载失败 (${res.status})`)
     const disposition = res.headers.get('Content-Disposition') || ''
-    const match = disposition.match(/filename="?([^";]+)"?/)
-    const filename = match ? match[1] : url.split('/').pop() || 'download'
+    // 后端同时给 filename=（ASCII 兜底）与 filename*=UTF-8''（真名）；
+    // 优先用后者，否则中文名会被浏览器退化成乱码或纯 ASCII 名。
+    let filename = ''
+    const star = disposition.match(/filename\*=UTF-8''([^;]+)/i)
+    if (star) {
+      try { filename = decodeURIComponent(star[1].trim()) } catch { /* 落到兜底分支 */ }
+    }
+    if (!filename) {
+      const plain = disposition.match(/filename="?([^";]+)"?/i)
+      filename = plain ? plain[1] : (url.split('/').pop() || 'download')
+    }
     const blob = await res.blob()
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
